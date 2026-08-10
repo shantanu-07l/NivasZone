@@ -1,0 +1,233 @@
+<link rel="stylesheet" href="/css/navbar.css">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar navbar-expand-lg bg-body-light border-bottom sticky-top">
+    <div class="container-fluid d-flex align-items-center">
+
+        <!-- LEFT : LOGO -->
+        <div class="d-flex align-items-center brand-section">
+
+            <a class="navbar-brand d-flex align-items-center" href="/listings">
+                <img src="/LOGO.png" alt="Logo" class="navbar-logo">
+                <span class="brand-name">NivasZone</span>
+            </a>
+
+        </div>
+
+        <!-- SEARCH -->
+        <form class="search-bar mx-auto navbar-search"
+            action="/listings/search"
+            method="GET">
+
+            <input
+                class="form-control me-2 dest"
+                type="text"
+                name="q"
+                placeholder="Search destinations"
+                required>
+
+            <div class="search d-flex">
+                <button class="btn nav-btn d-flex align-items-center" type="submit">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <p>Search</p>
+                </button>
+            </div>
+
+        </form>
+
+        <!-- MOBILE TOGGLER -->
+        <button
+            class="navbar-toggler ms-auto"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#offcanvasNavbar"
+            aria-controls="offcanvasNavbar">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <!-- ================= DESKTOP MENU ================= -->
+
+        <div class="collapse navbar-collapse" id="navbarContent">
+
+            <div class="navbar-nav d-flex align-items-center ms-auto gap-3">
+
+                <a class="nav-link text" href="/listings/new">
+                    Airbnb your home
+                </a>
+
+                <% if(!currUser){ %>
+
+                    <a class="nav-link" href="/signup">
+                        <b>Signup</b>
+                    </a>
+
+                    <a class="nav-link" href="/login">
+                        <b>Login</b>
+                    </a>
+
+                <% } %>
+
+                <% if(currUser){ %>
+
+                    <a class="nav-link d-none d-lg-block" href="/dashboard">
+                        <b>Dashboard</b>
+                    </a>
+
+                    <!-- ================= NOTIFICATION ================= -->
+
+                    <a
+                        href="/notifications"
+                        class="nav-link notification-icon position-relative d-flex align-items-center"
+                        title="Notifications"
+                        aria-label="Notifications">
+
+                        <i class="fa-solid fa-bell fs-5"></i>
+
+                        <% if(unreadNotificationCount > 0){ %>
+
+                            <span
+                                class="notification-badge position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                style="font-size:0.65rem;">
+
+                                <%= unreadNotificationCount > 99 ? "99+" : unreadNotificationCount %>
+
+                            </span>
+
+                        <% } %>
+
+                    </a>
+
+                    <a class="nav-link" href="/logout">
+                        <b>Logout</b>
+                    </a>
+
+                <% } %>
+
+            </div>
+
+        </div>
+
+    </div>
+</nav>
+
+<!-- ================= MOBILE OFFCANVAS ================= -->
+
+<div
+    class="offcanvas offcanvas-end bg-white"
+    tabindex="-1"
+    id="offcanvasNavbar">
+
+    <div class="offcanvas-header">
+
+        <h5 class="offcanvas-title">
+            Menu
+        </h5>
+
+        <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="offcanvas">
+        </button>
+
+    </div>
+
+    <div class="offcanvas-body">
+
+        <!-- MOBILE SEARCH -->
+
+        <form
+            class="mobile-search mb-3"
+            action="/listings/search"
+            method="GET">
+
+            <input
+                class="form-control me-2 dest"
+                type="text"
+                name="q"
+                placeholder="Search destinations"
+                required>
+
+            <button
+                class="btn nav-btn d-flex align-items-center"
+                type="submit">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <p>Search</p>
+
+            </button>
+
+        </form>
+
+        <!-- MOBILE LINKS -->
+
+        <div class="navbar-nav d-flex flex-column gap-3">
+
+            <a class="nav-link text" href="/listings/new">
+                <b>Airbnb your home</b>
+            </a>
+
+            <% if(!currUser){ %>
+
+                <a class="nav-link" href="/signup">
+                    <b>Signup</b>
+                </a>
+
+                <a class="nav-link" href="/login">
+                    <b>Login</b>
+                </a>
+
+            <% } %>
+
+            <% if(currUser){ %>
+
+                <a class="nav-link" href="/dashboard">
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+                </a>
+
+                <a class="nav-link" href="/recent">
+                    <i class="fa-solid fa-list"></i>
+                    Recent Added Booking
+                </a>
+
+                <a class="nav-link" href="/profile">
+                    <i class="fa-solid fa-user"></i>
+                    Profile
+                </a>
+
+                <!-- MOBILE NOTIFICATION -->
+
+                <a
+                    class="nav-link notification-icon"
+                    href="/notifications">
+
+                    <i class="fa-solid fa-bell me-2"></i>
+
+                    Notifications
+
+                    <% if(unreadNotificationCount > 0){ %>
+
+                        <span class="notification-badge badge bg-danger ms-2">
+
+                            <%= unreadNotificationCount > 99 ? "99+" : unreadNotificationCount %>
+
+                        </span>
+
+                    <% } %>
+
+                </a>
+
+                <a class="nav-link" href="/logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </a>
+
+            <% } %>
+
+        </div>
+
+    </div>
+
+</div>

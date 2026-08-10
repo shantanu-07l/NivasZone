@@ -1,0 +1,120 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/auth.css">
+
+<div class="auth-page-wrapper">
+  <!-- LEFT: Brand Panel -->
+  <div class="auth-brand-panel">
+    <div class="brand-panel-content">
+      <div class="brand-panel-logo">Nivas<span>Zone</span></div>
+      <p class="brand-panel-tagline">Secure Account Verification</p>
+      <div class="brand-panel-features">
+        <div class="brand-feature">
+          <div class="brand-feature-icon">🔐</div>
+          <div>Your account is protected with OTP verification</div>
+        </div>
+        <div class="brand-feature">
+          <div class="brand-feature-icon">⚡</div>
+          <div>Code expires in 60 seconds for your safety</div>
+        </div>
+        <div class="brand-feature">
+          <div class="brand-feature-icon">🛡️</div>
+          <div>Never share this code with anyone</div>
+        </div>
+      </div>
+    </div>
+    <div class="brand-panel-footer">&copy; <%= new Date().getFullYear() %> NivasZone Private Limited</div>
+  </div>
+
+  <!-- RIGHT: OTP Panel -->
+  <div class="auth-form-panel">
+    <div class="auth-form-inner" style="text-align:center;">
+
+      <!-- Mobile Brand -->
+      <div class="auth-mobile-brand" style="justify-content:center;">
+        <div class="auth-mobile-brand-dot"></div>
+        <span class="auth-mobile-brand-name">NivasZone</span>
+      </div>
+
+      <div class="otp-icon-wrap">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+
+      <h1 class="auth-heading">Verify Your Email</h1>
+      <p class="auth-subheading">We sent a 6-digit code to your inbox</p>
+
+      <!-- Masked Email -->
+      <div class="otp-email-pill">
+        <i class="fa-solid fa-envelope fa-xs"></i>
+        <%= email ? email.replace(/(.{2}).+(@.+)/, "$1••••$2") : "" %>
+      </div>
+
+      <!-- OTP Form -->
+      <form action="/verify-otp" method="POST" class="needs-validation" novalidate>
+        <input type="hidden" name="email" value="<%= email %>">
+        <div style="margin-bottom:1rem;">
+          <input
+            id="otpInput"
+            type="text"
+            name="otp"
+            class="otp-input"
+            placeholder="• • • • • •"
+            maxlength="6"
+            required
+            pattern="[0-9]{6}"
+            inputmode="numeric"
+            autocomplete="one-time-code">
+        </div>
+
+        <button type="submit" class="auth-btn">
+          Verify & Continue <i class="fa-solid fa-arrow-right fa-sm"></i>
+        </button>
+      </form>
+
+      <!-- Timer -->
+      <div class="timer-badge" id="timerBadge">
+        <i class="fa-regular fa-clock"></i>
+        Expires in: <span id="timer">01:00</span>
+      </div>
+
+      <!-- Resend (hidden till timer ends) -->
+      <form action="/resend-otp" method="POST" id="resendForm" style="display:none;">
+        <input type="hidden" name="email" value="<%= email %>">
+        <button type="submit" style="background:none;border:none;cursor:pointer;color:#fe375f;font-weight:700;font-size:0.88rem;font-family:inherit;">
+          <i class="fa-solid fa-rotate-right fa-xs me-1"></i> Resend OTP
+        </button>
+      </form>
+
+      <a href="/signup" class="auth-footer-link">
+        <i class="fa-solid fa-arrow-left fa-xs"></i> Back to Signup
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  let time = 60;
+  const timerEl    = document.getElementById("timer");
+  const timerBadge = document.getElementById("timerBadge");
+  const resendForm = document.getElementById("resendForm");
+
+  const countdown = setInterval(() => {
+    time--;
+    const m = Math.floor(time / 60), s = time % 60;
+    if (timerEl) timerEl.innerText = `${m}:${s < 10 ? "0"+s : s}`;
+    if (time <= 10 && timerBadge) timerBadge.classList.add("urgent");
+    if (time <= 0) {
+      clearInterval(countdown);
+      if (timerEl) timerEl.innerText = "Expired";
+      if (timerBadge) timerBadge.style.display = "none";
+      if (resendForm) resendForm.style.display = "block";
+    }
+  }, 1000);
+
+  // Auto-submit on 6 digits
+  document.getElementById("otpInput").addEventListener("input", function () {
+    if (this.value.replace(/\D/g,"").length === 6) {
+      this.value = this.value.replace(/\D/g,"");
+      this.closest("form").submit();
+    }
+  });
+</script>

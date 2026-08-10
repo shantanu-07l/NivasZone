@@ -1,0 +1,133 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/checkout.css">
+
+<div class="checkout-wrapper">
+  <!-- Step Progress Indicator -->
+  <div class="step-bar-container">
+    <div class="step-item completed">
+      <i class="fa-solid fa-circle-check"></i> 1. Dates & Guests
+    </div>
+    <div class="step-line completed"></div>
+    <div class="step-item completed">
+      <i class="fa-solid fa-circle-check"></i> 2. Guest Information
+    </div>
+    <div class="step-line completed"></div>
+    <div class="step-item active">
+      <i class="fa-solid fa-credit-card"></i> 3. Payment
+    </div>
+  </div>
+
+  <div class="text-center mb-4">
+    <h2 class="fw-bold" style="letter-spacing:-0.03em; color:#0f172a;">Checkout & Confirm Payment</h2>
+    <p class="text-muted small">Review your booking order before navigating to the secure payment portal</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- LEFT: Confirmed Details & Payment CTA -->
+    <div class="col-lg-7">
+      
+      <!-- Confirmed Guest Info Box -->
+      <div class="confirmed-box">
+        <div class="confirmed-box-header">
+          <span class="confirmed-badge">
+            <i class="fa-solid fa-circle-check"></i> Guest Information Confirmed
+          </span>
+          <a href="/bookings/review/<%= booking._id %>" class="btn btn-outline-dark btn-sm px-3 rounded-pill" style="font-size:0.75rem;">
+            Edit Details
+          </a>
+        </div>
+        <div class="row g-2" style="font-size:0.88rem;">
+          <div class="col-6">
+            <span class="text-muted d-block small">Primary Guest</span>
+            <strong style="color:#0f172a;"><%= booking.guestName %></strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted d-block small">Email Address</span>
+            <strong style="color:#0f172a;"><%= booking.guestEmail %></strong>
+          </div>
+          <div class="col-6 mt-2">
+            <span class="text-muted d-block small">Phone Number</span>
+            <strong style="color:#0f172a;"><%= booking.guestPhone %></strong>
+          </div>
+          <% if(booking.message) { %>
+            <div class="col-6 mt-2">
+              <span class="text-muted d-block small">Special Message</span>
+              <span class="text-secondary"><%= booking.message %></span>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Payment Section Box -->
+      <div class="checkout-card">
+        <h4><i class="fa-solid fa-lock text-danger me-2"></i>Select Payment Method</h4>
+        <p class="text-muted small mb-4">Choose between Credit/Debit Card or UPI to instantly complete your reservation.</p>
+
+        <form action="/payments/mock-checkout" method="POST">
+          <input type="hidden" name="bookingId" value="<%= booking._id %>" />
+          <input type="hidden" name="amount" value="<%= total.toFixed(2) %>" />
+
+          <button type="submit" class="btn btn-primary w-100 py-3 fs-5 rounded-3 fw-bold">
+            Proceed to Payment (₹<%= Number(total.toFixed(2)).toLocaleString("en-IN") %>) <i class="fa-solid fa-arrow-right ms-2"></i>
+          </button>
+        </form>
+
+        <div class="d-flex align-items-center justify-content-center gap-3 mt-4 pt-3 border-top text-muted small" style="font-size:0.78rem;">
+          <span><i class="fa-solid fa-shield-halved text-success me-1"></i> Bank Grade Encryption</span>
+          <span>•</span>
+          <span><i class="fa-solid fa-rotate-left text-primary me-1"></i> Instant Confirmation</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Summary Sidebar -->
+    <div class="col-lg-5">
+      <div class="checkout-card sticky-top" style="top: 5.5rem;">
+        <div class="summary-listing-header">
+          <img
+            src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6' %>"
+            alt="<%= listing.title %>"
+            class="summary-listing-img">
+          <div>
+            <div class="summary-listing-title"><%= listing.title %></div>
+            <div class="summary-listing-loc">
+              <i class="fa-solid fa-location-dot me-1 text-danger"></i>
+              <%= listing.location %>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="mb-2" style="font-size:0.88rem;">
+          <span class="text-muted d-block small">Reservation Dates</span>
+          <strong><%= checkIn %> – <%= checkOut %></strong>
+        </div>
+
+        <div class="mb-3" style="font-size:0.88rem;">
+          <span class="text-muted d-block small">Guests</span>
+          <strong><%= guests %> Guest(s)</strong>
+        </div>
+
+        <hr class="my-3">
+
+        <h4>Order Summary</h4>
+        <div class="price-breakdown-row">
+          <span><%= nights %> nights × ₹<%= Number(pricePerNight.toFixed(2)).toLocaleString("en-IN") %></span>
+          <span>₹<%= Number(subtotal.toFixed(2)).toLocaleString("en-IN") %></span>
+        </div>
+
+        <div class="price-breakdown-row">
+          <span>Taxes & Processing (5.3%)</span>
+          <span>₹<%= Number(taxes.toFixed(2)).toLocaleString("en-IN") %></span>
+        </div>
+
+        <div class="price-total-row">
+          <span>Grand Total</span>
+          <span class="price-total-amount">₹<%= Number(total.toFixed(2)).toLocaleString("en-IN") %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

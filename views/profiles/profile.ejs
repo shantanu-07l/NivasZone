@@ -1,0 +1,85 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/profile.css">
+
+<div class="profile-wrapper">
+  <!-- Back Button -->
+  <a href="/dashboard" class="profile-back">
+    <i class="fa-solid fa-arrow-left fa-xs"></i> Back to Dashboard
+  </a>
+
+  <div class="profile-card">
+    <!-- Banner -->
+    <div class="profile-banner">
+      <div class="profile-banner-overlay"></div>
+    </div>
+
+    <!-- Avatar Section -->
+    <div class="profile-avatar-section">
+      <div class="profile-avatar-wrap">
+        <img
+          id="avatarPreview"
+          src="<%= user.avatar?.url || 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>"
+          class="profile-avatar-img"
+          alt="<%= user.username %> avatar">
+        <form id="avatarForm" action="/profile" method="POST" enctype="multipart/form-data">
+          <label class="avatar-change-btn" title="Change photo">
+            <i class="fa-solid fa-camera"></i>
+            <input type="file" name="avatar" id="avatarInput" accept="image/*">
+          </label>
+        </form>
+      </div>
+      <div style="padding-bottom:0.5rem;">
+        <span style="font-size:0.78rem;font-weight:600;color:#64748b;">Member since <%= new Date(user.createdAt || Date.now()).toLocaleDateString('en-IN',{month:'long',year:'numeric'}) %></span>
+      </div>
+    </div>
+
+    <!-- Profile Info -->
+    <div class="profile-body">
+      <div class="profile-username"><%= user.username %></div>
+      <div class="profile-email-badge">
+        <i class="fa-solid fa-envelope"></i>
+        <%= user.email %>
+      </div>
+
+      <!-- Edit Form -->
+      <form action="/profile" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+        <input type="hidden" name="avatarUrl" value="<%= user.avatar?.url || '' %>">
+
+        <div class="profile-section-label">Personal Information</div>
+        <div class="profile-field-group">
+          <div class="profile-field">
+            <label for="pf-username">Full Name</label>
+            <input id="pf-username" name="username" value="<%= user.username %>" required minlength="3" maxlength="30" placeholder="Your name">
+          </div>
+          <div class="profile-field">
+            <label for="pf-phone">Phone Number</label>
+            <input id="pf-phone" type="tel" name="phone" value="<%= user.phone || '' %>" placeholder="10-digit number" pattern="[0-9]{10}">
+          </div>
+        </div>
+
+        <div class="profile-section-label">Account Information</div>
+        <div class="profile-field">
+          <label for="pf-email">Email Address</label>
+          <input id="pf-email" type="email" name="email" value="<%= user.email %>" required placeholder="your@email.com">
+        </div>
+
+        <button type="submit" class="profile-save-btn">
+          <i class="fa-solid fa-floppy-disk"></i> Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Instant avatar preview on file select
+  document.getElementById("avatarInput").addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      document.getElementById("avatarPreview").src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+</script>

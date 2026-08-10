@@ -1,0 +1,222 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/checkout.css">
+
+<div class="checkout-wrapper">
+  <!-- Step Progress Indicator -->
+  <div class="step-bar-container">
+    <div class="step-item completed">
+      <i class="fa-solid fa-circle-check"></i> 1. Reserve
+    </div>
+    <div class="step-line completed"></div>
+    <div class="step-item active">
+      <i class="fa-solid fa-user-pen"></i> 2. Review & Guest Details
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item">
+      <i class="fa-solid fa-credit-card"></i> 3. Payment
+    </div>
+  </div>
+
+  <div class="text-center mb-4">
+    <h2 class="fw-bold" style="letter-spacing:-0.03em; color:#0f172a;">Review & Guest Information</h2>
+    <p class="text-muted small">Edit your stay dates, guests, and contact info before continuing to payment</p>
+  </div>
+
+  <form id="reviewForm" action="/bookings/confirm-booking" method="POST" class="needs-validation" novalidate>
+    <input type="hidden" name="bookingId" value="<%= booking._id %>">
+
+    <div class="row g-4">
+      <!-- LEFT: Trip Details (Editable Dates & Guests) + Guest Info -->
+      <div class="col-lg-7">
+        
+        <!-- Editable Trip Details Card -->
+        <div class="checkout-card mb-4" style="padding:1.5rem 1.75rem;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0"><i class="fa-solid fa-suitcase text-danger me-2"></i>Trip Dates & Guests</h4>
+            <span class="badge bg-light text-secondary border px-2 py-1 rounded-pill" style="font-size:0.7rem;"><i class="fa-solid fa-pen me-1"></i>Editable</span>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label fw-bold small text-uppercase" style="letter-spacing:0.06em; color:#64748b; font-size:0.72rem;">Check-in Date</label>
+              <input
+                type="date"
+                class="form-control"
+                name="checkIn"
+                id="rvCheckIn"
+                value="<%= booking.checkIn ? new Date(booking.checkIn).toISOString().split('T')[0] : '' %>"
+                required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small text-uppercase" style="letter-spacing:0.06em; color:#64748b; font-size:0.72rem;">Check-out Date</label>
+              <input
+                type="date"
+                class="form-control"
+                name="checkOut"
+                id="rvCheckOut"
+                value="<%= booking.checkOut ? new Date(booking.checkOut).toISOString().split('T')[0] : '' %>"
+                required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold small text-uppercase" style="letter-spacing:0.06em; color:#64748b; font-size:0.72rem;">Number of Guests</label>
+              <select class="form-select" name="guests" id="rvGuests" required>
+                <% for(let g = 1; g <= 10; g++) { %>
+                  <option value="<%= g %>" <%= booking.guests == g ? 'selected' : '' %>><%= g %> Guest<%= g > 1 ? 's' : '' %></option>
+                <% } %>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Guest Information Form Card -->
+        <div class="checkout-card">
+          <h4><i class="fa-solid fa-user me-2 text-danger"></i>Primary Guest Information</h4>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase" style="letter-spacing:0.06em; color:#64748b; font-size:0.75rem;">
+              Full Name <span class="text-danger">*</span>
+            </label>
+            <input
+              type="text"
+              class="form-control"
+              name="guestName"
+              value="<%= booking.guestName || (currUser ? currUser.username : '') %>"
+              placeholder="Enter your full name"
+              required
+              minlength="2"
+              maxlength="100">
+            <div class="invalid-feedback">Please enter your full name (minimum 2 characters).</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase" style="letter-spacing:0.06em; color:#64748b; font-size:0.75rem;">
+              Email Address <span class="text-danger">*</span>
+            </label>
+            <input
+              type="email"
+              class="form-control"
+              name="guestEmail"
+              value="<%= booking.guestEmail || (currUser ? currUser.email : '') %>"
+              placeholder="name@example.com"
+              required>
+            <div class="invalid-feedback">Please enter a valid email address.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase" style="letter-spacing:0.06em; color:#64748b; font-size:0.75rem;">
+              Phone Number <span class="text-danger">*</span>
+            </label>
+            <input
+              type="tel"
+              class="form-control"
+              name="guestPhone"
+              value="<%= booking.guestPhone || (currUser ? currUser.phone : '') %>"
+              placeholder="10-digit mobile number"
+              required
+              pattern="[0-9]{10}">
+            <div class="invalid-feedback">Phone number must be exactly 10 digits.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase" style="letter-spacing:0.06em; color:#64748b; font-size:0.75rem;">
+              Special Requests (Optional)
+            </label>
+            <textarea
+              class="form-control"
+              name="message"
+              rows="3"
+              placeholder="Arriving late, extra towels, accessibility requests..."
+              maxlength="500"><%= booking.message || '' %></textarea>
+          </div>
+
+          <div class="form-check mt-3 pt-2 border-top">
+            <input class="form-check-input" type="checkbox" id="termsCheck" checked required>
+            <label class="form-check-label small text-muted" for="termsCheck">
+              I agree to the <a href="#" class="text-danger fw-semibold">House Rules</a> & <a href="#" class="text-danger fw-semibold">Cancellation Policy</a>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Summary Sidebar with Dynamic Recalculation -->
+      <div class="col-lg-5">
+        <div class="checkout-card sticky-sidebar">
+          <div class="summary-listing-header">
+            <img
+              src="<%= booking.listingId?.image?.url || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6' %>"
+              alt="<%= booking.listingId?.title %>"
+              class="summary-listing-img">
+            <div>
+              <div class="summary-listing-title"><%= booking.listingId?.title %></div>
+              <div class="summary-listing-loc">
+                <i class="fa-solid fa-location-dot me-1 text-danger"></i>
+                <%= booking.listingId?.location %>, <%= booking.listingId?.country %>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-3">
+
+          <h4>Price Summary</h4>
+
+          <div class="price-breakdown-row">
+            <span>₹<%= Number(booking.listingId?.price || 0).toLocaleString("en-IN") %> × <span id="lblNights"><%= nights %></span> nights</span>
+            <span>₹<span id="lblSubtotal"><%= Number(subtotal).toLocaleString("en-IN") %></span></span>
+          </div>
+
+          <div class="price-breakdown-row">
+            <span>Service & Cleaning Fee</span>
+            <span>₹<%= Number(serviceFee).toLocaleString("en-IN") %></span>
+          </div>
+
+          <div class="price-total-row">
+            <span>Total Payable</span>
+            <span class="price-total-amount">₹<span id="lblTotal"><%= Number(total).toLocaleString("en-IN") %></span></span>
+          </div>
+
+          <button type="submit" id="btnSubmitReview" class="btn btn-primary w-100 py-3 mt-4 fw-bold fs-6 rounded-3">
+            Proceed to Payment <i class="fa-solid fa-credit-card ms-2"></i>
+          </button>
+
+          <p class="text-muted text-center small mt-3 mb-0" style="font-size:0.78rem;">
+            <i class="fa-solid fa-lock me-1 text-success"></i> Instant redirect to payment portal
+          </p>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function() {
+    const pricePerNight = <%= Number(booking.listingId?.price || 0) %>;
+    const serviceFee    = <%= Number(serviceFee || 3500) %>;
+
+    const inEl   = document.getElementById("rvCheckIn");
+    const outEl  = document.getElementById("rvCheckOut");
+    const lblN   = document.getElementById("lblNights");
+    const lblSub = document.getElementById("lblSubtotal");
+    const lblTot = document.getElementById("lblTotal");
+
+    function updateCalc() {
+      if (inEl.value && outEl.value) {
+        const d1 = new Date(inEl.value);
+        const d2 = new Date(outEl.value);
+        if (d2 > d1) {
+          const diff = Math.abs(d2 - d1);
+          const nights = Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+          const sub = nights * pricePerNight;
+          const tot = sub + serviceFee;
+
+          if (lblN) lblN.innerText = nights;
+          if (lblSub) lblSub.innerText = sub.toLocaleString("en-IN");
+          if (lblTot) lblTot.innerText = tot.toLocaleString("en-IN");
+        }
+      }
+    }
+
+    inEl?.addEventListener("change", updateCalc);
+    outEl?.addEventListener("change", updateCalc);
+  })();
+</script>

@@ -1,0 +1,42 @@
+<% if((success && success.length > 0) || (error && error.length > 0)){ %>
+  <div class="flash-container">
+
+    <% if(success && success.length > 0){ %>
+      <% success.forEach(msg => { %>
+        <div class="flash-box flash-success">
+          <div class="flash-msg">
+            <span>✅</span>
+            <span><%= msg %></span>
+          </div>
+          <span class="close-btn" onclick="this.closest('.flash-box').remove()" title="Dismiss">✕</span>
+        </div>
+      <% }) %>
+    <% } %>
+
+    <% if(error && error.length > 0){ %>
+      <% error.forEach(msg => { %>
+        <div class="flash-box flash-error">
+          <div class="flash-msg">
+            <span>❌</span>
+            <span><%= msg %></span>
+          </div>
+          <span class="close-btn" onclick="this.closest('.flash-box').remove()" title="Dismiss">✕</span>
+        </div>
+      <% }) %>
+    <% } %>
+
+  </div>
+<% } %>
+
+<script>
+  (function () {
+    setTimeout(() => {
+      document.querySelectorAll(".flash-box").forEach(el => {
+        el.style.transition = "all 0.35s ease";
+        el.style.opacity = "0";
+        el.style.transform = "translateY(-10px)";
+        setTimeout(() => el.remove(), 350);
+      });
+    }, 5000);
+  })();
+</script>

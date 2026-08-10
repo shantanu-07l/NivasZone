@@ -1,0 +1,95 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/listing-form.css">
+
+<div class="listing-form-wrapper">
+  <a href="/listings" class="form-back-btn">
+    <i class="fa-solid fa-arrow-left fa-xs"></i> Back to Listings
+  </a>
+
+  <div class="listing-form-header">
+    <h1>Create a New Listing</h1>
+    <p>Share your space with travelers from across the world</p>
+  </div>
+
+  <form enctype="multipart/form-data" method="POST" action="/listings" novalidate class="needs-validation listing-form-card">
+
+    <!-- BASIC INFO -->
+    <div class="form-section">
+      <div class="form-section-label"><i class="fa-solid fa-pen-nib"></i> Basic Information</div>
+      <div class="form-field">
+        <label>Listing Title</label>
+        <input name="listing[title]" type="text" placeholder="e.g. Cozy Beachfront Villa in Goa" required maxlength="100">
+        <div class="invalid-feedback">Please enter a descriptive title (max 100 chars)</div>
+      </div>
+      <div class="form-field">
+        <label>Description</label>
+        <textarea name="listing[description]" placeholder="What makes your space special? Describe the vibe, amenities, nearby attractions..." required maxlength="500"></textarea>
+        <div class="invalid-feedback">Please enter a short description (max 500 chars)</div>
+      </div>
+    </div>
+
+    <!-- PHOTO & CATEGORY -->
+    <div class="form-section">
+      <div class="form-section-label"><i class="fa-solid fa-image"></i> Photo & Category</div>
+      <div class="form-grid-2">
+        <div class="form-field">
+          <label>Upload Photo</label>
+          <div class="file-upload-box">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <p>Click to upload or drag & drop<br><span style="font-size:0.75rem;color:#94a3b8;">JPG, PNG, WEBP up to 10MB</span></p>
+            <input name="listing[image]" type="file" accept="image/*" required>
+          </div>
+          <div class="invalid-feedback">Please select an image file</div>
+        </div>
+        <div class="form-field">
+          <label>Category</label>
+          <select name="listing[category]" required>
+            <option value="">— Select Category —</option>
+            <option value="Trending">🔥 Trending</option>
+            <option value="Rooms">🛏️ Rooms</option>
+            <option value="Iconic Cities">🏙️ Iconic Cities</option>
+            <option value="Castles">🏰 Castles</option>
+            <option value="Amazing Pools">🏊 Amazing Pools</option>
+            <option value="Farms">🐄 Farms</option>
+            <option value="Arctic">❄️ Arctic</option>
+            <option value="Homes">🏠 Homes</option>
+            <option value="Bed & breakfasts">☕ Bed & breakfasts</option>
+            <option value="Boats">⛵ Boats</option>
+          </select>
+          <div class="invalid-feedback">Please select a category</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICING & LOCATION -->
+    <div class="form-section">
+      <div class="form-section-label"><i class="fa-solid fa-location-dot"></i> Pricing & Location</div>
+      <div class="form-grid-3">
+        <div class="form-field">
+          <label>Price per Night (₹)</label>
+          <input name="listing[price]" type="number" min="0" max="1000000" placeholder="2500" required>
+          <div class="invalid-feedback">Please enter a valid price</div>
+        </div>
+        <div class="form-field">
+          <label>City / Location</label>
+          <input name="listing[location]" type="text" placeholder="e.g. Anjuna, Goa" required>
+          <div class="invalid-feedback">Please enter the location</div>
+        </div>
+        <div class="form-field">
+          <label>Country</label>
+          <input name="listing[country]" type="text" placeholder="e.g. India" required>
+          <div class="invalid-feedback">Please enter the country</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="form-actions">
+      <button type="submit" class="form-submit-btn">
+        <i class="fa-solid fa-rocket"></i> Publish Listing
+      </button>
+      <a href="/listings" class="form-cancel-link">Cancel</a>
+    </div>
+
+  </form>
+</div>

@@ -1,0 +1,195 @@
+/* =========================================================
+   NIVASZONE - LISTINGS INDEX PAGE STYLES
+   ========================================================= */
+
+/* ---- FILTER BAR ---- */
+.filters-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 1.5rem 0 2rem;
+  padding: 0 0.5rem;
+}
+
+.scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0f172a;
+  font-size: 0.75rem;
+  transition: all 0.2s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+.scroll-btn.show    { opacity: 1; pointer-events: auto; }
+.scroll-btn.left    { left: 0; }
+.scroll-btn.right   { right: 0; }
+.scroll-btn:hover   { background: #f8fafc; transform: translateY(-50%) scale(1.1); }
+
+#filters {
+  display: flex;
+  overflow-x: auto;
+  white-space: nowrap;
+  gap: 0.25rem;
+  padding: 0.5rem 2.2rem;
+  align-items: center;
+  scroll-behavior: smooth;
+  width: 100%;
+}
+#filters::-webkit-scrollbar { display: none; }
+
+/* ---- FILTER ITEMS ---- */
+.filter {
+  flex: 0 0 auto;
+  text-align: center;
+  opacity: 0.65;
+  transition: all 0.22s ease;
+  padding: 0.55rem 1rem;
+  border-radius: 14px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+}
+.filter a { text-decoration: none; }
+.filter:hover, .filter.active {
+  opacity: 1;
+  background: #ffffff;
+  border-color: rgba(226, 232, 240, 0.9);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+  transform: translateY(-1px);
+}
+.filter.active {
+  border-color: rgba(254, 55, 95, 0.25);
+  background: rgba(254, 55, 95, 0.04);
+}
+.filter i {
+  font-size: 1.2rem;
+  color: #fe375f;
+  margin-bottom: 0.3rem;
+  display: block;
+}
+.filter p {
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin: 0;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+/* ---- TAX TOGGLE ---- */
+.tax-toggle {
+  flex-shrink: 0;
+  margin-left: 1.5rem;
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 30px;
+  padding: 0.5rem 1.1rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+.tax-toggle label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tax-info { display: none; color: #64748b; font-size: 0.82rem; }
+
+/* ---- LISTING CARDS GRID ---- */
+.listing-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.card-listing {
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+.card-listing:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+}
+.card-listing .card-img-top {
+  height: 220px;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.card-listing:hover .card-img-top {
+  transform: scale(1.04);
+}
+.card-listing .card-body {
+  padding: 1rem 1.1rem 1.2rem;
+}
+.card-listing h5 {
+  font-size: 0.97rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.3rem;
+  letter-spacing: -0.01em;
+}
+.card-listing .price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid #f1f5f9;
+}
+.price-amount {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+.price-night {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+.listing-category-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background: rgba(255,255,255,0.92);
+  color: #0f172a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(226, 232, 240, 0.7);
+}
+
+/* ---- EMPTY STATE ---- */
+.listings-empty {
+  text-align: center;
+  padding: 5rem 2rem;
+  color: #94a3b8;
+}
+.listings-empty i { font-size: 4rem; color: #e2e8f0; margin-bottom: 1.5rem; display: block; }
+.listings-empty h3 { font-size: 1.3rem; font-weight: 700; color: #64748b; }
+.listings-empty p { font-size: 0.9rem; }
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 768px) {
+  .scroll-btn { display: none !important; }
+  #filters { padding: 0.5rem 0; gap: 0.15rem; }
+  .tax-toggle { display: none; }
+}

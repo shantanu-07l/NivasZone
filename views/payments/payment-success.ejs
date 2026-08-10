@@ -1,0 +1,79 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/checkout.css">
+
+<!-- Confetti container -->
+<div id="confetti-container" style="position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9999; overflow:hidden;"></div>
+
+<div class="result-card-container">
+  <div class="result-card">
+    <div class="result-icon-circle success">
+      <i class="fa-solid fa-check"></i>
+    </div>
+
+    <h2 class="fw-bold mb-1" style="color:#0f172a; letter-spacing:-0.03em;">Payment Successful!</h2>
+    <p class="text-muted small">Your reservation is confirmed. A receipt has been sent to your email.</p>
+
+    <!-- Receipt Details Box -->
+    <div class="result-details-box">
+      <div class="result-details-row">
+        <span>Property</span>
+        <strong><%= listing ? listing.title : "NivasZone Stay" %></strong>
+      </div>
+      <div class="result-details-row">
+        <span>Location</span>
+        <strong><%= listing ? listing.location : "" %></strong>
+      </div>
+      <div class="result-details-row">
+        <span>Check-in</span>
+        <strong><%= booking && booking.checkIn ? new Date(booking.checkIn).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) : "" %></strong>
+      </div>
+      <div class="result-details-row">
+        <span>Check-out</span>
+        <strong><%= booking && booking.checkOut ? new Date(booking.checkOut).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) : "" %></strong>
+      </div>
+      <div class="result-details-row" style="padding-top:0.5rem; margin-top:0.5rem; border-top:1px dashed #cbd5e1;">
+        <span>Amount Paid</span>
+        <strong style="color:#16a34a; font-size:1.05rem;">₹<%= Number(booking ? booking.totalPrice : 0).toLocaleString("en-IN") %></strong>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-center">
+      <a href="/dashboard" class="btn btn-primary px-4 py-2 rounded-3 fw-bold">
+        Go to Dashboard <i class="fa-solid fa-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Confetti Animation Effect
+  const colors = ['#fe375f', '#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899'];
+  const container = document.getElementById('confetti-container');
+
+  function spawnConfetti() {
+    if (!container) return;
+    const piece = document.createElement('div');
+    piece.style.position = 'absolute';
+    piece.style.width = (Math.random() * 8 + 6) + 'px';
+    piece.style.height = (Math.random() * 12 + 8) + 'px';
+    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.top = '-20px';
+    piece.style.borderRadius = '2px';
+    piece.style.opacity = Math.random() + 0.5;
+    piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+    piece.style.transition = 'transform 3s linear, top 3s linear, opacity 3s linear';
+    container.appendChild(piece);
+
+    setTimeout(() => {
+      piece.style.top = '105vh';
+      piece.style.transform = `rotate(${Math.random() * 720}deg)`;
+      piece.style.opacity = '0';
+    }, 50);
+
+    setTimeout(() => piece.remove(), 3200);
+  }
+
+  const interval = setInterval(spawnConfetti, 120);
+  setTimeout(() => clearInterval(interval), 5000);
+</script>

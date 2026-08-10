@@ -1,0 +1,111 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/checkout.css">
+
+<% if (!booking) { %>
+  <div class="result-card-container">
+    <div class="result-card text-center">
+      <div class="result-icon-circle failure">
+        <i class="fa-solid fa-calendar-xmark"></i>
+      </div>
+      <h3 class="fw-bold">No Recent Booking</h3>
+      <p class="text-muted small">You haven't made any reservations recently.</p>
+      <a href="/listings" class="btn btn-primary mt-2">Explore Listings</a>
+    </div>
+  </div>
+<% } else { %>
+
+<div class="booking-show-container">
+  <!-- Back button -->
+  <a href="/dashboard" class="form-back-btn mb-4">
+    <i class="fa-solid fa-arrow-left fa-xs"></i> Back to Dashboard
+  </a>
+
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-0" style="color:#0f172a; letter-spacing:-0.03em;">Recent Added Booking</h2>
+      <span class="text-muted small">ID: <%= booking._id %></span>
+    </div>
+    <div>
+      <% if (booking.status === "confirmed") { %>
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-bold fs-6">
+          <i class="fa-solid fa-circle-check me-1"></i> Confirmed
+        </span>
+      <% } else if (booking.status === "pending") { %>
+        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill fw-bold fs-6">
+          <i class="fa-solid fa-clock me-1"></i> Pending
+        </span>
+      <% } else { %>
+        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill fw-bold fs-6">
+          <i class="fa-solid fa-ban me-1"></i> Cancelled
+        </span>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="booking-details-grid">
+    <!-- LEFT: Property & Stay Details -->
+    <div class="checkout-card">
+      <h4><i class="fa-solid fa-house-chimney text-danger me-2"></i>Stay Details</h4>
+      <div class="summary-listing-header mb-3">
+        <img
+          src="<%= booking.listingId?.image?.url || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6' %>"
+          alt="<%= booking.listingId?.title %>"
+          class="summary-listing-img" style="width:100px; height:80px;">
+        <div>
+          <div class="summary-listing-title" style="font-size:1.05rem;"><%= booking.listingId?.title || 'N/A' %></div>
+          <div class="summary-listing-loc">
+            <i class="fa-solid fa-location-dot me-1 text-danger"></i>
+            <%= booking.listingId?.location || 'N/A' %>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-item-row">
+        <span>Check-in Date</span>
+        <strong><%= booking.checkIn ? new Date(booking.checkIn).toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short', year:'numeric'}) : 'N/A' %></strong>
+      </div>
+      <div class="detail-item-row">
+        <span>Check-out Date</span>
+        <strong><%= booking.checkOut ? new Date(booking.checkOut).toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short', year:'numeric'}) : 'N/A' %></strong>
+      </div>
+      <div class="detail-item-row">
+        <span>Guests</span>
+        <strong><%= booking.guests || 'N/A' %> Guest(s)</strong>
+      </div>
+      <div class="detail-item-row">
+        <span>Total Amount</span>
+        <strong style="color:#fe375f; font-size:1.1rem;">₹<%= Number(booking.totalPrice || 0).toLocaleString("en-IN") %></strong>
+      </div>
+    </div>
+
+    <!-- RIGHT: Guest Details -->
+    <div class="checkout-card">
+      <h4><i class="fa-solid fa-user-check text-danger me-2"></i>Guest Details</h4>
+      
+      <div class="detail-item-row">
+        <span>Guest Name</span>
+        <strong><%= booking.guestName || 'Not Provided' %></strong>
+      </div>
+      <div class="detail-item-row">
+        <span>Email Address</span>
+        <strong><%= booking.guestEmail || 'Not Provided' %></strong>
+      </div>
+      <div class="detail-item-row">
+        <span>Phone Number</span>
+        <strong><%= booking.guestPhone || 'Not Provided' %></strong>
+      </div>
+      <div class="detail-item-row">
+        <span>Message</span>
+        <strong class="text-secondary"><%= booking.message || 'None' %></strong>
+      </div>
+
+      <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+        <span class="text-muted small">Payment Status</span>
+        <span class="fw-bold <%= booking.isPaid ? 'text-success' : 'text-danger' %>">
+          <%= booking.isPaid ? 'Paid ✔' : 'Not Paid ❌' %>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>

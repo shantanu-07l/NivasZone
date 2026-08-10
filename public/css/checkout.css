@@ -1,0 +1,367 @@
+/* =========================================================
+   NIVASZONE - CHECKOUT, BOOKING & PAYMENT STYLES
+   ========================================================= */
+
+/* ========= PAGE WRAPPER & LAYOUT FIXES ========= */
+.checkout-wrapper {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 6rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ========= STEP PROGRESS BAR ========= */
+.step-bar-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem auto 2rem;
+  max-width: 650px;
+}
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #94a3b8;
+  padding: 0.5rem 1rem;
+  border-radius: 30px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  transition: all 0.25s ease;
+}
+.step-item.active {
+  color: #fe375f;
+  border-color: rgba(254, 55, 95, 0.3);
+  background: rgba(254, 55, 95, 0.05);
+  box-shadow: 0 4px 14px rgba(254, 55, 95, 0.1);
+}
+.step-item.completed {
+  color: #16a34a;
+  border-color: rgba(22, 163, 74, 0.3);
+  background: rgba(22, 163, 74, 0.05);
+}
+.step-line {
+  flex: 1;
+  height: 2px;
+  background: #e2e8f0;
+  border-radius: 2px;
+}
+.step-line.completed {
+  background: #16a34a;
+}
+
+/* ========= CHECKOUT CARDS ========= */
+.checkout-card {
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1.5px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  padding: 2rem;
+  position: relative;
+}
+.checkout-card h3,
+.checkout-card h4 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.sticky-sidebar {
+  position: sticky;
+  top: 5.5rem;
+  z-index: 5;
+}
+
+/* ========= CONFIRMED INFO BOX ========= */
+.confirmed-box {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.confirmed-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+.confirmed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #16a34a;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+/* ========= PRICE SUMMARY CARD ========= */
+.summary-listing-header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+.summary-listing-img {
+  width: 90px;
+  height: 70px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.summary-listing-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 0.2rem;
+}
+.summary-listing-loc {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.price-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  color: #475569;
+  margin-bottom: 0.65rem;
+}
+.price-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  margin-top: 1rem;
+  border-top: 2px solid #f1f5f9;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+.price-total-amount {
+  color: #fe375f;
+  font-size: 1.4rem;
+}
+
+/* ========= PAYMENT MODAL (MOCK GATEWAY) ========= */
+.gateway-container {
+  max-width: 520px;
+  margin: 2.5rem auto 5rem;
+  padding: 0 1rem;
+}
+.gateway-card {
+  background: #ffffff;
+  border-radius: 28px;
+  border: 1.5px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+  padding: 2.5rem 2rem;
+}
+.gateway-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.gateway-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #fff0f3, #ffe4ea);
+  border: 1.5px solid rgba(254, 55, 95, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+  font-size: 1.6rem;
+  color: #fe375f;
+}
+.gateway-amount-badge {
+  display: inline-block;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.5rem 1.5rem;
+  border-radius: 30px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-top: 0.5rem;
+}
+
+.payment-tab-switcher {
+  display: flex;
+  background: #f1f5f9;
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 1.75rem;
+}
+.payment-tab {
+  flex: 1;
+  text-align: center;
+  padding: 0.65rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #64748b;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.payment-tab.active {
+  background: #ffffff;
+  color: #fe375f;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+
+.gateway-field {
+  margin-bottom: 1.1rem;
+}
+.gateway-field label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #64748b;
+  margin-bottom: 0.4rem;
+}
+.gateway-field input {
+  width: 100%;
+  padding: 0.78rem 1rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #0f172a;
+  background: #f8fafc;
+  outline: none;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+.gateway-field input:focus {
+  border-color: #fe375f;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(254, 55, 95, 0.08);
+}
+
+.btn-pay-now {
+  width: 100%;
+  padding: 0.9rem;
+  background: linear-gradient(135deg, #fe375f, #c7003c);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 20px rgba(254, 55, 95, 0.35);
+  font-family: inherit;
+  margin-top: 0.5rem;
+}
+.btn-pay-now:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(254, 55, 95, 0.45);
+}
+
+.btn-pay-cancel {
+  width: 100%;
+  padding: 0.75rem;
+  background: transparent;
+  color: #64748b;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  margin-top: 0.75rem;
+}
+.btn-pay-cancel:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+/* ========= RESULT CARDS ========= */
+.result-card-container {
+  max-width: 540px;
+  margin: 3.5rem auto 5rem;
+  padding: 0 1rem;
+  text-align: center;
+}
+.result-card {
+  background: #ffffff;
+  border-radius: 28px;
+  border: 1.5px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.1);
+  padding: 3rem 2.5rem;
+}
+.result-icon-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+  font-size: 2.2rem;
+}
+.result-icon-circle.success {
+  background: rgba(22, 163, 74, 0.1);
+  color: #16a34a;
+  border: 2px solid rgba(22, 163, 74, 0.2);
+}
+.result-icon-circle.failure {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  border: 2px solid rgba(220, 38, 38, 0.2);
+}
+.result-details-box {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 1.25rem 1.5rem;
+  margin: 1.5rem 0 2rem;
+  text-align: left;
+}
+.result-details-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  color: #475569;
+  margin-bottom: 0.5rem;
+}
+.result-details-row:last-child { margin-bottom: 0; }
+.result-details-row strong { color: #0f172a; }
+
+/* ========= BOOKING SHOW DETAILS PAGE ========= */
+.booking-show-container {
+  max-width: 950px;
+  margin: 2.5rem auto 5rem;
+  padding: 0 1rem;
+}
+.booking-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+@media (max-width: 768px) {
+  .booking-details-grid { grid-template-columns: 1fr; }
+  .sticky-sidebar { position: static; }
+}
+.detail-item-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.88rem;
+}
+.detail-item-row:last-child { border-bottom: none; }
+.detail-item-row span { color: #64748b; font-weight: 500; }
+.detail-item-row strong { color: #0f172a; font-weight: 700; }

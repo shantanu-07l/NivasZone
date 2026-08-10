@@ -1,0 +1,119 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/listings.css">
+
+<!-- ===== FILTER BAR ===== -->
+<div class="filters-wrapper">
+  <button class="scroll-btn left" onclick="scrollFilters(-280)">
+    <i class="fa-solid fa-chevron-left"></i>
+  </button>
+
+  <div id="filters">
+    <% const categories = [
+      { name:'Trending',       icon:'fa-fire' },
+      { name:'Rooms',          icon:'fa-bed' },
+      { name:'Iconic Cities',  icon:'fa-mountain-city' },
+      { name:'Castles',        icon:'fa-fort-awesome fa-brands' },
+      { name:'Amazing Pools',  icon:'fa-person-swimming' },
+      { name:'Farms',          icon:'fa-cow' },
+      { name:'Arctic',         icon:'fa-snowflake' },
+      { name:'Homes',          icon:'fa-house' },
+      { name:'Bed & breakfasts', icon:'fa-mug-hot' },
+      { name:'Boats',          icon:'fa-sailboat' },
+    ]; %>
+
+    <% categories.forEach(c => { %>
+      <div class="filter <%= typeof cat !== 'undefined' && cat === c.name ? 'active' : '' %>">
+        <a href="/listings/category/<%= encodeURIComponent(c.name) %>" class="text-decoration-none">
+          <i class="fa-solid <%= c.icon %>"></i>
+          <p><%= c.name %></p>
+        </a>
+      </div>
+    <% }) %>
+
+    <!-- Tax Toggle -->
+    <div class="tax-toggle">
+      <div class="form-check form-switch m-0 p-0 d-flex align-items-center gap-2">
+        <input class="form-check-input ms-0" type="checkbox" role="switch" id="switchCheckDefault" style="cursor:pointer;">
+        <label class="form-check-label" for="switchCheckDefault">Show price with taxes</label>
+      </div>
+    </div>
+  </div>
+
+  <button class="scroll-btn right" onclick="scrollFilters(280)">
+    <i class="fa-solid fa-chevron-right"></i>
+  </button>
+</div>
+
+<!-- ===== LISTINGS GRID ===== -->
+<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4 mb-5">
+  <% if(allListings.length === 0){ %>
+    <div class="col-12">
+      <div class="listings-empty">
+        <i class="fa-solid fa-house-chimney-crack"></i>
+        <h3>No Listings Found</h3>
+        <p>Try a different location or explore another category</p>
+        <a href="/listings" class="btn btn-primary mt-3">Explore All Listings</a>
+      </div>
+    </div>
+  <% } else { %>
+    <% for(let listing of allListings){ %>
+      <div class="col">
+        <a href="/listings/<%= listing._id %>" class="listing-link">
+          <div class="card card-listing h-100">
+            <div class="position-relative overflow-hidden">
+              <img
+                src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80' %>"
+                class="card-img-top"
+                alt="<%= listing.title %>"
+                loading="lazy">
+              <span class="listing-category-badge"><%= listing.category %></span>
+            </div>
+            <div class="card-body d-flex flex-column">
+              <h5 class="text-truncate"><%= listing.title %></h5>
+              <p class="text-muted small mb-0">
+                <i class="fa-solid fa-location-dot me-1 text-danger" style="font-size:0.75rem;"></i>
+                <%= listing.location %>, <%= listing.country %>
+              </p>
+              <div class="price-row mt-auto">
+                <span class="price-amount">&#8377;<%= Number(listing.price || 0).toLocaleString("en-IN") %></span>
+                <span class="price-night">/ night</span>
+                <i class="tax-info" style="font-size:0.78rem;">&nbsp;+18% GST</i>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    <% } %>
+  <% } %>
+</div>
+
+<script>
+  // Tax toggle
+  const taxSwitch = document.getElementById("switchCheckDefault");
+  if (taxSwitch) {
+    taxSwitch.addEventListener("change", () => {
+      document.querySelectorAll(".tax-info").forEach(el => {
+        el.style.display = taxSwitch.checked ? "inline" : "none";
+      });
+    });
+  }
+
+  // Scroll arrows
+  const filtersContainer = document.getElementById("filters");
+  const leftBtn  = document.querySelector(".scroll-btn.left");
+  const rightBtn = document.querySelector(".scroll-btn.right");
+
+  function updateArrows() {
+    if (!filtersContainer) return;
+    const { scrollLeft, scrollWidth, clientWidth } = filtersContainer;
+    leftBtn?.classList.toggle("show", scrollLeft > 5);
+    rightBtn?.classList.toggle("show", scrollLeft < scrollWidth - clientWidth - 5);
+  }
+
+  function scrollFilters(val) {
+    filtersContainer?.scrollBy({ left: val, behavior: "smooth" });
+  }
+
+  filtersContainer?.addEventListener("scroll", updateArrows);
+  window.addEventListener("load", updateArrows);
+</script>

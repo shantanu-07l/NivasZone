@@ -1,0 +1,81 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/auth.css">
+
+<div class="auth-page-wrapper">
+  <!-- LEFT: Brand Panel -->
+  <div class="auth-brand-panel">
+    <div class="brand-panel-content">
+      <div class="brand-panel-logo">Nivas<span>Zone</span></div>
+      <p class="brand-panel-tagline">Your Gateway to Premium Stays</p>
+      <div class="brand-panel-features">
+        <div class="brand-feature">
+          <div class="brand-feature-icon">🗺️</div>
+          <div>Discover stays in 100+ cities</div>
+        </div>
+        <div class="brand-feature">
+          <div class="brand-feature-icon">📅</div>
+          <div>Manage all your bookings in one place</div>
+        </div>
+        <div class="brand-feature">
+          <div class="brand-feature-icon">💬</div>
+          <div>Real-time host messaging</div>
+        </div>
+      </div>
+    </div>
+    <div class="brand-panel-footer">&copy; <%= new Date().getFullYear() %> NivasZone Private Limited</div>
+  </div>
+
+  <!-- RIGHT: Form Panel -->
+  <div class="auth-form-panel">
+    <div class="auth-form-inner">
+
+      <!-- Mobile Brand -->
+      <div class="auth-mobile-brand">
+        <div class="auth-mobile-brand-dot"></div>
+        <span class="auth-mobile-brand-name">NivasZone</span>
+      </div>
+
+      <h1 class="auth-heading">Welcome Back 👋</h1>
+      <p class="auth-subheading">Sign in to manage your bookings and listings</p>
+
+      <!-- Tab Switcher -->
+      <div class="auth-tabs">
+        <a href="/login" class="auth-tab active">Login</a>
+        <a href="/signup" class="auth-tab">Sign Up</a>
+      </div>
+
+      <form action="/login" method="POST" class="needs-validation" novalidate>
+        <div class="auth-field">
+          <label for="li-username">Username</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-user"></i>
+            <input id="li-username" type="text" name="username" placeholder="Enter your username" required autocomplete="username">
+          </div>
+          <div class="invalid-feedback">Username is required</div>
+        </div>
+
+        <div class="auth-field">
+          <label for="li-password">Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input id="li-password" type="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+          </div>
+          <div class="invalid-feedback">Password is required</div>
+        </div>
+
+        <div class="auth-forgot">
+          <a href="/forget-password">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="auth-btn">
+          Sign In <i class="fa-solid fa-arrow-right fa-sm"></i>
+        </button>
+      </form>
+
+      <a href="/signup" class="auth-footer-link">
+        New to NivasZone? <strong style="color:#fe375f;">Create an account</strong>
+      </a>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,222 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/show.css">
+
+<div class="show-wrapper">
+  <div class="row g-4">
+
+    <!-- ===== LEFT: LISTING DETAILS ===== -->
+    <div class="col-lg-7 col-xl-8">
+
+      <!-- Title & Meta -->
+      <h1 class="show-title"><%= listing.title %></h1>
+      <div class="show-meta">
+        <span><i class="fa-solid fa-location-dot"></i> <%= listing.location %>, <%= listing.country %></span>
+        <span class="show-category-tag"><%= listing.category %></span>
+      </div>
+
+      <!-- Hero Image -->
+      <div class="show-hero">
+        <img
+          src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1200&q=80' %>"
+          alt="<%= listing.title %>">
+      </div>
+
+      <!-- Owner -->
+      <div class="owner-badge">
+        <i class="fa-solid fa-user-tie"></i>
+        Hosted by
+        <strong>
+          <% if(listing.owner) { %>
+            <%= listing.owner.username %>
+          <% } else { %>
+            Deleted Account
+          <% } %>
+        </strong>
+      </div>
+
+      <!-- Description -->
+      <div class="show-description">
+        <%= listing.description %>
+      </div>
+
+      <!-- Edit / Delete (owner only) -->
+      <% if(currUser && listing.owner && listing.owner._id && listing.owner._id.equals(currUser._id)) { %>
+        <div class="owner-actions">
+          <a href="/listings/<%= listing._id %>/edit" class="btn btn-outline-dark">
+            <i class="fa-solid fa-pen me-1"></i> Edit Listing
+          </a>
+          <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+            <input type="hidden" name="_method" value="DELETE">
+            <button class="btn btn-danger">
+              <i class="fa-solid fa-trash me-1"></i> Delete
+            </button>
+          </form>
+        </div>
+      <% } %>
+
+      <!-- ===== REVIEWS SECTION ===== -->
+
+      <!-- Leave a Review (logged-in users) -->
+      <% if(currUser) { %>
+        <div class="review-form-section">
+          <h4 class="mb-3">Leave a Review</h4>
+          <form method="POST" action="/listings/<%= listing._id %>/reviews" class="needs-validation" novalidate>
+            <div class="mb-3">
+              <label class="form-label fw-bold small">Your Rating</label>
+              <fieldset class="starability-slot">
+                <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating.">
+                <input type="radio" id="first-rate1" name="review[rating]" value="1">
+                <label for="first-rate1" title="Terrible">1 star</label>
+                <input type="radio" id="first-rate2" name="review[rating]" value="2">
+                <label for="first-rate2" title="Not good">2 stars</label>
+                <input type="radio" id="first-rate3" name="review[rating]" value="3">
+                <label for="first-rate3" title="Average">3 stars</label>
+                <input type="radio" id="first-rate4" name="review[rating]" value="4">
+                <label for="first-rate4" title="Very good">4 stars</label>
+                <input type="radio" id="first-rate5" name="review[rating]" value="5">
+                <label for="first-rate5" title="Amazing">5 stars</label>
+              </fieldset>
+            </div>
+            <div class="mb-3">
+              <label for="review-comment" class="form-label fw-bold small">Your Comment</label>
+              <textarea
+                name="review[comment]"
+                id="review-comment"
+                rows="4"
+                class="form-control"
+                placeholder="Share your experience..."
+                required></textarea>
+              <div class="invalid-feedback">Please write a comment before submitting.</div>
+            </div>
+            <button class="btn btn-primary btn-sm px-4">Submit Review</button>
+          </form>
+        </div>
+      <% } %>
+
+      <!-- Existing Reviews -->
+      <% if(listing.reviews && listing.reviews.length > 0) { %>
+        <div class="reviews-section">
+          <h4><i class="fa-solid fa-star text-warning me-2"></i>Guest Reviews (<%= listing.reviews.length %>)</h4>
+          <% for(let review of listing.reviews) { %>
+            <div class="review-card">
+              <h5>@<%= review.author ? review.author.username : "Deleted User" %></h5>
+              <div class="review-rating">
+                <% for(let i = 0; i < review.rating; i++) { %>⭐<% } %>
+                <%= review.rating %>/5
+              </div>
+              <p><%= review.comment %></p>
+              <% if(currUser && review.author && review.author._id.equals(currUser._id)) { %>
+                <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" class="mt-2">
+                  <input type="hidden" name="_method" value="DELETE">
+                  <button class="btn btn-sm btn-outline-danger" style="font-size:0.75rem;">Delete Review</button>
+                </form>
+              <% } %>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+
+      <!-- Map -->
+      <div class="map-section">
+        <h4><i class="fa-solid fa-map-pin me-2 text-danger"></i>Where you'll be</h4>
+        <div id="map"></div>
+      </div>
+
+    </div>
+
+    <!-- ===== RIGHT: AIRBNB STYLE BOOKING CARD ===== -->
+    <div class="col-lg-5 col-xl-4">
+      <div class="booking-card">
+        <div class="booking-card-price">
+          <span class="booking-price-amount">&#8377;<%= Number(listing.price || 0).toLocaleString("en-IN") %></span>
+          <span class="booking-price-night">/ night</span>
+        </div>
+
+        <form action="/bookings/create" method="POST" class="needs-validation" novalidate>
+          <input type="hidden" name="listingId" value="<%= listing._id %>">
+
+          <!-- Check-in & Check-out unified box -->
+          <div class="booking-date-box">
+            <div class="booking-date-field">
+              <label>CHECK-IN</label>
+              <input type="date" name="checkIn" id="checkInDate" required>
+            </div>
+            <div class="booking-date-divider"></div>
+            <div class="booking-date-field">
+              <label>CHECK-OUT</label>
+              <input type="date" name="checkOut" id="checkOutDate" required>
+            </div>
+          </div>
+
+          <!-- Guest Dropdown box -->
+          <div class="booking-guest-box">
+            <label>GUESTS</label>
+            <select name="guests" required>
+              <option value="1" selected>1 guest</option>
+              <option value="2">2 guests</option>
+              <option value="3">3 guests</option>
+              <option value="4">4 guests</option>
+              <option value="5">5 guests</option>
+              <option value="6">6 guests</option>
+              <option value="7">7 guests</option>
+              <option value="8">8 guests</option>
+            </select>
+          </div>
+
+          <button type="submit" class="booking-reserve-btn">
+            Reserve Now <i class="fa-solid fa-arrow-right fa-xs"></i>
+          </button>
+          
+          <p class="booking-note">
+            <i class="fa-solid fa-lock fa-xs me-1"></i> You won't be charged yet
+          </p>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Automatic Date Initializer (Today -> Tomorrow)
+  (function() {
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const formatDate = (d) => {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+
+    const inInput  = document.getElementById("checkInDate");
+    const outInput = document.getElementById("checkOutDate");
+
+    if (inInput && outInput) {
+      inInput.min = formatDate(today);
+      if (!inInput.value) inInput.value = formatDate(today);
+
+      outInput.min = formatDate(tomorrow);
+      if (!outInput.value) outInput.value = formatDate(tomorrow);
+
+      inInput.addEventListener("change", function () {
+        if (this.value) {
+          const selectedIn = new Date(this.value);
+          const nextDay = new Date(selectedIn);
+          nextDay.setDate(nextDay.getDate() + 1);
+          outInput.min = formatDate(nextDay);
+          if (new Date(outInput.value) <= selectedIn) {
+            outInput.value = formatDate(nextDay);
+          }
+        }
+      });
+    }
+  })();
+
+  const mapToken   = "<%= mapToken %>";
+  const coordinates = <%- JSON.stringify(listing.geometry?.coordinates || [73.810082, 18.660492]) %>;
+  const listingTitle = <%- JSON.stringify(listing.title) %>;
+</script>
+<script src="/js/map.js"></script>

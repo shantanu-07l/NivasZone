@@ -1,0 +1,86 @@
+<% layout("/layouts/boilerplate") %>
+<link rel="stylesheet" href="/css/auth.css">
+
+<div class="auth-page-wrapper">
+  <!-- LEFT: Brand Panel -->
+  <div class="auth-brand-panel">
+    <div class="brand-panel-content">
+      <div class="brand-panel-logo">Nivas<span>Zone</span></div>
+      <p class="brand-panel-tagline">Your Gateway to Premium Stays</p>
+      <div class="brand-panel-features">
+        <div class="brand-feature">
+          <div class="brand-feature-icon">🏡</div>
+          <div>10,000+ verified properties worldwide</div>
+        </div>
+        <div class="brand-feature">
+          <div class="brand-feature-icon">🔒</div>
+          <div>Secure booking & payments guaranteed</div>
+        </div>
+        <div class="brand-feature">
+          <div class="brand-feature-icon">⭐</div>
+          <div>Trusted by 50,000+ happy guests</div>
+        </div>
+      </div>
+    </div>
+    <div class="brand-panel-footer">&copy; <%= new Date().getFullYear() %> NivasZone Private Limited</div>
+  </div>
+
+  <!-- RIGHT: Form Panel -->
+  <div class="auth-form-panel">
+    <div class="auth-form-inner">
+
+      <!-- Mobile Brand -->
+      <div class="auth-mobile-brand">
+        <div class="auth-mobile-brand-dot"></div>
+        <span class="auth-mobile-brand-name">NivasZone</span>
+      </div>
+
+      <h1 class="auth-heading">Create Account</h1>
+      <p class="auth-subheading">Join thousands of happy travelers and hosts</p>
+
+      <!-- Tab Switcher -->
+      <div class="auth-tabs">
+        <a href="/login" class="auth-tab">Login</a>
+        <a href="/signup" class="auth-tab active">Sign Up</a>
+      </div>
+
+      <form action="/signup" method="POST" class="needs-validation" novalidate>
+        <div class="auth-field">
+          <label for="su-username">Username</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-user"></i>
+            <input id="su-username" type="text" name="username" placeholder="Choose a username" required minlength="3" maxlength="30" autocomplete="username">
+          </div>
+          <div class="invalid-feedback">Username must be 3–30 characters</div>
+        </div>
+
+        <div class="auth-field">
+          <label for="su-email">Email Address</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-envelope"></i>
+            <input id="su-email" type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+          </div>
+          <div class="invalid-feedback">Please enter a valid email</div>
+        </div>
+
+        <div class="auth-field">
+          <label for="su-password">Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input id="su-password" type="password" name="password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password">
+          </div>
+          <div class="invalid-feedback">Password must be at least 6 characters</div>
+        </div>
+
+        <button type="submit" class="auth-btn">
+          Create Account <i class="fa-solid fa-arrow-right fa-sm"></i>
+        </button>
+      </form>
+
+      <a href="/login" class="auth-footer-link">
+        Already have an account? <strong style="color:#fe375f;">Sign in</strong>
+      </a>
+
+    </div>
+  </div>
+</div>

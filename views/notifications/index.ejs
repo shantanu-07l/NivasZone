@@ -1,0 +1,77 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container py-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="fa-solid fa-bell text-danger me-2"></i>Notifications
+            </h2>
+            <p class="text-muted small mb-0">Stay updated on your booking requests and listing activity</p>
+        </div>
+
+        <% if (notifications.length > 0) { %>
+            <form action="/notifications/read-all?_method=PATCH" method="POST">
+                <button class="btn btn-outline-primary btn-sm rounded-pill">
+                    <i class="fa-solid fa-check-double me-1"></i> Mark All Read
+                </button>
+            </form>
+        <% } %>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <% if (notifications.length === 0) { %>
+        <div class="text-center py-5" id="notificationContainer">
+            <div class="py-4">
+                <i class="fa-regular fa-bell-slash fa-4x text-muted mb-3"></i>
+                <h4 class="fw-bold">No Notifications Yet</h4>
+                <p class="text-muted small">New booking activity and updates will appear here.</p>
+            </div>
+        </div>
+    <% } else { %>
+        <!-- NOTIFICATION LIST -->
+        <div class="notification-list" id="notificationContainer">
+            <% notifications.forEach(notification => { %>
+                <div class="card shadow-sm border-0 mb-3 notification-card <%= notification.isRead ? '' : 'border-start border-4 border-danger bg-light' %>" data-id="<%= notification._id %>" style="border-radius: 14px;">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div class="d-flex gap-3 align-items-start">
+                                <div class="bg-danger bg-opacity-10 text-danger p-2 rounded-circle mt-1" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fa-solid fa-calendar-check fs-6"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1"><%= notification.title %></h6>
+                                    <p class="mb-1 text-secondary small"><%= notification.message %></p>
+                                    <% if(notification.listing){ %>
+                                        <div class="badge bg-secondary bg-opacity-10 text-secondary mb-1" style="font-weight: 500;">
+                                            Listing: <%= notification.listing.title %>
+                                        </div>
+                                        <br>
+                                    <% } %>
+                                    <small class="text-muted" style="font-size: 0.75rem;">
+                                        <i class="fa-regular fa-clock me-1"></i><%= new Date(notification.createdAt).toLocaleString() %>
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-1">
+                                <% if(!notification.isRead){ %>
+                                    <form action="/notifications/<%= notification._id %>/read?_method=PATCH" method="POST">
+                                        <button class="btn btn-sm btn-light text-success rounded-circle" title="Mark as read">
+                                            <i class="fa-solid fa-check"></i>
+                                        </button>
+                                    </form>
+                                <% } %>
+                                <form action="/notifications/<%= notification._id %>?_method=DELETE" method="POST">
+                                    <button class="btn btn-sm btn-light text-danger rounded-circle" title="Delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+</div>
