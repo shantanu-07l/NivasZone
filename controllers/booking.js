@@ -55,6 +55,12 @@ module.exports.createBooking = async (req, res) => {
     return res.redirect("/listings");
   }
 
+  // Prevent listing owners from booking their own listing
+  if (listing.owner.equals(req.user._id)) {
+    req.flash("error", "You cannot book your own listing! ❌");
+    return res.redirect(`/listings/${listingId}`);
+  }
+
   // Check overlap against active bookings (clean up >10m pending first)
   const activeBookings = await getActiveListingBookings(listingId);
   const hasOverlap = activeBookings.some(b => {
@@ -103,6 +109,12 @@ module.exports.getBookingSummary = async (req, res) => {
   if (booking.isPaid || booking.status === "confirmed") {
     req.flash("info", "This booking is already paid and confirmed.");
     return res.redirect(`/bookings/${booking._id}`);
+  }
+
+  // Prevent listing owners from booking their own listing
+  if (booking.listingId && booking.listingId.owner.equals(req.user._id)) {
+    req.flash("error", "You cannot book your own listing! ❌");
+    return res.redirect(`/listings/${booking.listingId._id}`);
   }
 
   // Mandatory check: Must fill guest info / review reservation first!
@@ -185,6 +197,12 @@ module.exports.getReviewPage = async (req, res) => {
     return res.redirect(`/bookings/${booking._id}`);
   }
 
+  // Prevent listing owners from booking their own listing
+  if (booking.listingId && booking.listingId.owner.equals(req.user._id)) {
+    req.flash("error", "You cannot book your own listing! ❌");
+    return res.redirect(`/listings/${booking.listingId._id}`);
+  }
+
   const activeBookings = await getActiveListingBookings(booking.listingId._id, booking._id);
 
   const diffTime = Math.abs(new Date(booking.checkOut) - new Date(booking.checkIn));
@@ -217,6 +235,12 @@ module.exports.confirmBooking = async (req, res) => {
   if (booking.isPaid || booking.status === "confirmed") {
     req.flash("info", "This booking is already paid and confirmed.");
     return res.redirect(`/bookings/${booking._id}`);
+  }
+
+  // Prevent listing owners from booking their own listing
+  if (booking.listingId && booking.listingId.owner.equals(req.user._id)) {
+    req.flash("error", "You cannot book your own listing! ❌");
+    return res.redirect(`/listings/${booking.listingId._id}`);
   }
 
   // Update checkIn & checkOut if provided

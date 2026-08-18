@@ -126,63 +126,71 @@
 
     <!-- ===== RIGHT: AIRBNB STYLE BOOKING CARD ===== -->
     <div class="col-lg-5 col-xl-4">
-      <div class="booking-card">
-        <div class="booking-card-price">
-          <span class="booking-price-amount">&#8377;<%= Number(listing.price || 0).toLocaleString("en-IN") %></span>
-          <span class="booking-price-night">/ night</span>
+      <% if (currUser && currUser._id.equals(listing.owner._id)) { %>
+        <div class="booking-card text-center py-5">
+          <div class="mb-3" style="font-size: 2.5rem;">🏠</div>
+          <h5 class="fw-bold text-dark">You own this listing</h5>
+          <p class="text-muted small px-3 mb-0">As the host/owner, you cannot reserve or book your own property listing.</p>
         </div>
-
-        <!-- Availability Legend Badge -->
-        <div class="availability-legend my-2 p-2 rounded border bg-light text-center" style="font-size:0.78rem;">
-          <div class="d-flex justify-content-center gap-3 align-items-center">
-            <span><span class="badge bg-danger">🔴 ❌</span> Paid & Booked</span>
-            <span><span class="badge bg-success">🟢 ⏱️</span> 10-Min Hold</span>
+      <% } else { %>
+        <div class="booking-card">
+          <div class="booking-card-price">
+            <span class="booking-price-amount">&#8377;<%= Number(listing.price || 0).toLocaleString("en-IN") %></span>
+            <span class="booking-price-night">/ night</span>
           </div>
-        </div>
 
-        <form action="/bookings/create" method="POST" id="bookingCreateForm" class="needs-validation" novalidate>
-          <input type="hidden" name="listingId" value="<%= listing._id %>">
-
-          <!-- Check-in & Check-out unified box -->
-          <div class="booking-date-box">
-            <div class="booking-date-field">
-              <label>CHECK-IN</label>
-              <input type="date" name="checkIn" id="checkInDate" required>
-            </div>
-            <div class="booking-date-divider"></div>
-            <div class="booking-date-field">
-              <label>CHECK-OUT</label>
-              <input type="date" name="checkOut" id="checkOutDate" required>
+          <!-- Availability Legend Badge -->
+          <div class="availability-legend my-2 p-2 rounded border bg-light text-center" style="font-size:0.78rem;">
+            <div class="d-flex justify-content-center gap-3 align-items-center">
+              <span><span class="badge bg-danger">🔴 ❌</span> Paid & Booked</span>
+              <span><span class="badge bg-success">🟢 ⏱️</span> 10-Min Hold</span>
             </div>
           </div>
 
-          <!-- Availability Alert Message -->
-          <div id="availabilityAlert" class="alert alert-danger p-2 mt-2 mb-0 small text-center d-none" style="font-size:0.8rem;"></div>
+          <form action="/bookings/create" method="POST" id="bookingCreateForm" class="needs-validation" novalidate>
+            <input type="hidden" name="listingId" value="<%= listing._id %>">
 
-          <!-- Guest Dropdown box -->
-          <div class="booking-guest-box mt-3">
-            <label>GUESTS</label>
-            <select name="guests" required>
-              <option value="1" selected>1 guest</option>
-              <option value="2">2 guests</option>
-              <option value="3">3 guests</option>
-              <option value="4">4 guests</option>
-              <option value="5">5 guests</option>
-              <option value="6">6 guests</option>
-              <option value="7">7 guests</option>
-              <option value="8">8 guests</option>
-            </select>
-          </div>
+            <!-- Check-in & Check-out unified box -->
+            <div class="booking-date-box">
+              <div class="booking-date-field">
+                <label>CHECK-IN</label>
+                <input type="date" name="checkIn" id="checkInDate" required>
+              </div>
+              <div class="booking-date-divider"></div>
+              <div class="booking-date-field">
+                <label>CHECK-OUT</label>
+                <input type="date" name="checkOut" id="checkOutDate" required>
+              </div>
+            </div>
 
-          <button type="submit" id="btnReserveSubmit" class="booking-reserve-btn">
-            Reserve Now <i class="fa-solid fa-arrow-right fa-xs"></i>
-          </button>
-          
-          <p class="booking-note">
-            <i class="fa-solid fa-lock fa-xs me-1"></i> You won't be charged yet
-          </p>
-        </form>
-      </div>
+            <!-- Availability Alert Message -->
+            <div id="availabilityAlert" class="alert alert-danger p-2 mt-2 mb-0 small text-center d-none" style="font-size:0.8rem;"></div>
+
+            <!-- Guest Dropdown box -->
+            <div class="booking-guest-box mt-3">
+              <label>GUESTS</label>
+              <select name="guests" required>
+                <option value="1" selected>1 guest</option>
+                <option value="2">2 guests</option>
+                <option value="3">3 guests</option>
+                <option value="4">4 guests</option>
+                <option value="5">5 guests</option>
+                <option value="6">6 guests</option>
+                <option value="7">7 guests</option>
+                <option value="8">8 guests</option>
+              </select>
+            </div>
+
+            <button type="submit" id="btnReserveSubmit" class="booking-reserve-btn">
+              Reserve Now <i class="fa-solid fa-arrow-right fa-xs"></i>
+            </button>
+            
+            <p class="booking-note">
+              <i class="fa-solid fa-lock fa-xs me-1"></i> You won't be charged yet
+            </p>
+          </form>
+        </div>
+      <% } %>
     </div>
 
   </div>

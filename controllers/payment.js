@@ -8,10 +8,14 @@ const NotificationService = require("../services/notification.service");
 module.exports.showGateway = async (req, res) => {
   try {
     const { bookingId, amount } = req.query;
-    const booking = await Booking.findById(bookingId);
+    const booking = await Booking.findById(bookingId).populate("listingId");
     if (!booking) {
       req.flash("error", "Booking not found.");
       return res.redirect("/dashboard");
+    }
+    if (booking.listingId && booking.listingId.owner.equals(req.user._id)) {
+      req.flash("error", "You cannot book your own listing! ❌");
+      return res.redirect(`/listings/${booking.listingId._id}`);
     }
     if (booking.isPaid || booking.status === "confirmed") {
       req.flash("error", "This booking is already paid and confirmed!");
@@ -37,10 +41,15 @@ module.exports.paymentSuccess = async (req, res) => {
 
     console.log("✅ paymentSuccess route triggered", req.body);
 
-    const existingBooking = await Booking.findById(bookingId);
+    const existingBooking = await Booking.findById(bookingId).populate("listingId");
     if (!existingBooking) {
       req.flash("error", "Booking not found.");
       return res.redirect("/listings");
+    }
+
+    if (existingBooking.listingId && existingBooking.listingId.owner.equals(req.user._id)) {
+      req.flash("error", "You cannot book your own listing! ❌");
+      return res.redirect(`/listings/${existingBooking.listingId._id}`);
     }
 
     if (existingBooking.isPaid || existingBooking.status === "confirmed") {
@@ -141,6 +150,11 @@ module.exports.paymentFailure = async (req, res) => {
     if (booking.isPaid || booking.status === "confirmed") {
       req.flash("error", "This booking is already confirmed and paid. Cancellation rejected!");
       return res.redirect(`/bookings/${booking._id}`);
+    }
+
+    if (booking.listingId && booking.listingId.owner.equals(req.user._id)) {
+      req.flash("error", "You cannot book your own listing! ❌");
+      return res.redirect(`/listings/${booking.listingId._id}`);
     }
 
     const payment = await Payment.create({
