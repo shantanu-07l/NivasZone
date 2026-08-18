@@ -166,13 +166,13 @@
           </div>
 
           <div class="price-breakdown-row">
-            <span>Service & Cleaning Fee</span>
-            <span>₹<%= Number(serviceFee).toLocaleString("en-IN") %></span>
+            <span>Taxes & Processing (18% GST)</span>
+            <span>₹<span id="lblTaxes"><%= Number(taxes.toFixed(2)).toLocaleString("en-IN") %></span></span>
           </div>
 
           <div class="price-total-row">
             <span>Total Payable</span>
-            <span class="price-total-amount">₹<span id="lblTotal"><%= Number(total).toLocaleString("en-IN") %></span></span>
+            <span class="price-total-amount">₹<span id="lblTotal"><%= Number(total.toFixed(2)).toLocaleString("en-IN") %></span></span>
           </div>
 
           <button type="submit" id="btnSubmitReview" class="btn btn-primary w-100 py-3 mt-4 fw-bold fs-6 rounded-3">
@@ -188,35 +188,173 @@
   </form>
 </div>
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+  /* Flatpickr Custom Calendar Day Styling */
+  .flatpickr-day.day-paid-blurred,
+  .flatpickr-day.flatpickr-disabled.day-paid-blurred {
+    background: #fecdd3 !important;
+    color: #be123c !important;
+    filter: blur(0.5px);
+    text-decoration: line-through;
+    cursor: not-allowed !important;
+    opacity: 0.65;
+    border-color: #fda4af !important;
+  }
+
+  .flatpickr-day.day-pending-green {
+    background: #dcfce7 !important;
+    color: #15803d !important;
+    font-weight: 700 !important;
+    border-color: #86efac !important;
+  }
+
+  .flatpickr-calendar {
+    font-family: inherit;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    z-index: 99999 !important;
+    position: absolute !important;
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
 <script>
   (function() {
     const pricePerNight = <%= Number(booking.listingId?.price || 0) %>;
-    const serviceFee    = <%= Number(serviceFee || 3500) %>;
+    const existingBookings = <%- JSON.stringify((typeof existingBookings !== 'undefined' ? existingBookings : []).map(b => ({
+      checkIn: new Date(b.checkIn).toISOString().split('T')[0],
+      checkOut: new Date(b.checkOut).toISOString().split('T')[0],
+      isPaid: b.isPaid || b.status === "confirmed",
+      isReserved: b.status === "pending" && !b.isPaid
+    }))) %>;
+
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const formatDate = (d) => {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
 
     const inEl   = document.getElementById("rvCheckIn");
     const outEl  = document.getElementById("rvCheckOut");
     const lblN   = document.getElementById("lblNights");
     const lblSub = document.getElementById("lblSubtotal");
+    const lblTax = document.getElementById("lblTaxes");
     const lblTot = document.getElementById("lblTotal");
+    const btnSub = document.getElementById("btnSubmitReview");
 
     function updateCalc() {
       if (inEl.value && outEl.value) {
-        const d1 = new Date(inEl.value);
-        const d2 = new Date(outEl.value);
+        const selIn  = inEl.value;
+        const selOut = outEl.value;
+
+        let blockedReason = null;
+        for (const b of existingBookings) {
+          if (selIn <= b.checkOut && selOut >= b.checkIn) {
+            if (b.isPaid) {
+              blockedReason = "Selected dates overlap with a paid reservation!";
+              break;
+            } else if (b.isReserved) {
+              blockedReason = "Selected dates are on a 10-minute hold by another guest!";
+            }
+          }
+        }
+
+        if (blockedReason) {
+          if (btnSub) btnSub.disabled = true;
+          return;
+        } else {
+          if (btnSub) btnSub.disabled = false;
+        }
+
+        const d1 = new Date(selIn);
+        const d2 = new Date(selOut);
         if (d2 > d1) {
           const diff = Math.abs(d2 - d1);
           const nights = Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)));
           const sub = nights * pricePerNight;
-          const tot = sub + serviceFee;
+          const tax = sub * 0.18;
+          const tot = sub + tax;
 
           if (lblN) lblN.innerText = nights;
           if (lblSub) lblSub.innerText = sub.toLocaleString("en-IN");
-          if (lblTot) lblTot.innerText = tot.toLocaleString("en-IN");
+          if (lblTax) lblTax.innerText = Number(tax.toFixed(2)).toLocaleString("en-IN");
+          if (lblTot) lblTot.innerText = Number(tot.toFixed(2)).toLocaleString("en-IN");
         }
       }
     }
 
-    inEl?.addEventListener("change", updateCalc);
-    outEl?.addEventListener("change", updateCalc);
+    if (inEl && outEl) {
+      const fpIn = flatpickr(inEl, {
+        minDate: "today",
+        dateFormat: "Y-m-d",
+        disable: [
+          function(date) {
+            const dStr = formatDate(date);
+            return existingBookings.some(b => b.isPaid && dStr >= b.checkIn && dStr <= b.checkOut);
+          }
+        ],
+        onDayCreate: function(dObj, dStr, fp, dayElem) {
+          const dStrLocal = formatDate(dayElem.dateObj);
+          const isPaid = existingBookings.some(b => b.isPaid && dStrLocal >= b.checkIn && dStrLocal <= b.checkOut);
+          if (isPaid) {
+            dayElem.classList.add("day-paid-blurred");
+            dayElem.title = "Paid & Booked ❌";
+          } else {
+            const isPending = existingBookings.some(b => b.isReserved && dStrLocal >= b.checkIn && dStrLocal <= b.checkOut);
+            if (isPending) {
+              dayElem.classList.add("day-pending-green");
+              dayElem.title = "10-Min Payment Hold 🟢";
+            }
+          }
+        },
+        onChange: function(selectedDates) {
+          if (selectedDates[0]) {
+            const nextDay = new Date(selectedDates[0]);
+            nextDay.setDate(nextDay.getDate() + 1);
+            fpOut.set("minDate", nextDay);
+            if (new Date(outEl.value) <= selectedDates[0]) {
+              fpOut.setDate(nextDay);
+            }
+            updateCalc();
+          }
+        }
+      });
+
+      const fpOut = flatpickr(outEl, {
+        minDate: formatDate(tomorrow),
+        dateFormat: "Y-m-d",
+        disable: [
+          function(date) {
+            const dStr = formatDate(date);
+            return existingBookings.some(b => b.isPaid && dStr >= b.checkIn && dStr <= b.checkOut);
+          }
+        ],
+        onDayCreate: function(dObj, dStr, fp, dayElem) {
+          const dStrLocal = formatDate(dayElem.dateObj);
+          const isPaid = existingBookings.some(b => b.isPaid && dStrLocal >= b.checkIn && dStrLocal <= b.checkOut);
+          if (isPaid) {
+            dayElem.classList.add("day-paid-blurred");
+            dayElem.title = "Paid & Booked ❌";
+          } else {
+            const isPending = existingBookings.some(b => b.isReserved && dStrLocal >= b.checkIn && dStrLocal <= b.checkOut);
+            if (isPending) {
+              dayElem.classList.add("day-pending-green");
+              dayElem.title = "10-Min Payment Hold 🟢";
+            }
+          }
+        },
+        onChange: function() {
+          updateCalc();
+        }
+      });
+
+      updateCalc();
+    }
   })();
 </script>

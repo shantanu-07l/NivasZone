@@ -5,9 +5,27 @@ const NotificationService = require("../services/notification.service");
 // ==============================
 // SHOW MOCK PAYMENT GATEWAY
 // ==============================
-module.exports.showGateway = (req, res) => {
-  const { bookingId, amount } = req.query;
-  res.render("payments/mock-gateway", { bookingId, amount });
+module.exports.showGateway = async (req, res) => {
+  try {
+    const { bookingId, amount } = req.query;
+    const booking = await Booking.findById(bookingId);
+    if (!booking) {
+      req.flash("error", "Booking not found.");
+      return res.redirect("/dashboard");
+    }
+    if (booking.isPaid || booking.status === "confirmed") {
+      req.flash("error", "This booking is already paid and confirmed!");
+      return res.redirect(`/bookings/${booking._id}`);
+    }
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate, private");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+    res.render("payments/mock-gateway", { bookingId, amount });
+  } catch (err) {
+    console.error("Show Gateway Error:", err);
+    req.flash("error", "Something went wrong.");
+    res.redirect("/dashboard");
+  }
 };
 
 // ==============================
@@ -18,6 +36,17 @@ module.exports.paymentSuccess = async (req, res) => {
     const { bookingId, upiId, cardNumber, amount } = req.body;
 
     console.log("✅ paymentSuccess route triggered", req.body);
+
+    const existingBooking = await Booking.findById(bookingId);
+    if (!existingBooking) {
+      req.flash("error", "Booking not found.");
+      return res.redirect("/listings");
+    }
+
+    if (existingBooking.isPaid || existingBooking.status === "confirmed") {
+      req.flash("success", "This booking is already paid and confirmed!");
+      return res.redirect(`/bookings/${existingBooking._id}`);
+    }
 
     // 1. Create Payment
     const payment = await Payment.create({
@@ -77,6 +106,7 @@ module.exports.paymentSuccess = async (req, res) => {
     }
 
     // 5. Success Page
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate, private");
     res.render("payments/payment-success", {
       booking,
       listing: booking.listingId,
@@ -96,27 +126,6 @@ module.exports.paymentFailure = async (req, res) => {
   try {
     const { bookingId, upiId, cardNumber, amount } = req.body;
 
-    const payment = await Payment.create({
-      bookingId,
-      method: upiId ? "upi" : "card",
-      upiId,
-      cardNumber,
-      amount,
-      status: "failure",
-    });
-
-    await Booking.findByIdAndUpdate(
-      bookingId,
-      {
-        status: "cancelled",
-        isPaid: false,
-        paymentId: payment._id,
-      },
-      {
-        returnDocument: "after",
-      }
-    );
-
     const booking = await Booking.findById(bookingId)
       .populate({
         path: "listingId",
@@ -127,6 +136,33 @@ module.exports.paymentFailure = async (req, res) => {
       req.flash("error", "Booking not found.");
       return res.redirect("/listings");
     }
+
+    // Protection: If booking is already confirmed and paid, ignore cancellation request!
+    if (booking.isPaid || booking.status === "confirmed") {
+      req.flash("error", "This booking is already confirmed and paid. Cancellation rejected!");
+      return res.redirect(`/bookings/${booking._id}`);
+    }
+
+    const payment = await Payment.create({
+      bookingId,
+      method: upiId ? "upi" : "card",
+      upiId,
+      cardNumber,
+      amount,
+      status: "failure",
+    });
+
+    // Retain pending status so 10-minute Green hold lock remains active until 10 minutes expire
+    await Booking.findByIdAndUpdate(
+      bookingId,
+      {
+        isPaid: false,
+        paymentId: payment._id,
+      },
+      {
+        returnDocument: "after",
+      }
+    );
 
     res.render("payments/payment-failure", {
       booking,

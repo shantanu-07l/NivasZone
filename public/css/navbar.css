@@ -130,7 +130,35 @@
   border: 2px solid #ffffff;
 }
 
-/* RESPONSIVE CONTROL */
+/* RESPONSIVE CONTROL & OFFCANVAS STYLES */
+.offcanvas .nav-link {
+  display: flex;
+  align-items: center;
+  padding: 0.65rem 1rem !important;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #0f172a !important;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.offcanvas .nav-link i {
+  width: 22px;
+  text-align: center;
+  color: #64748b;
+  font-size: 1.05rem;
+  transition: color 0.2s ease;
+}
+
+.offcanvas .nav-link:hover {
+  background-color: rgba(254, 55, 95, 0.08) !important;
+  color: #fe375f !important;
+}
+
+.offcanvas .nav-link:hover i {
+  color: #fe375f;
+}
+
 @media (max-width: 1199px) {
   .search-bar {
     width: 60%;

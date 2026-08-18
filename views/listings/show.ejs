@@ -132,7 +132,15 @@
           <span class="booking-price-night">/ night</span>
         </div>
 
-        <form action="/bookings/create" method="POST" class="needs-validation" novalidate>
+        <!-- Availability Legend Badge -->
+        <div class="availability-legend my-2 p-2 rounded border bg-light text-center" style="font-size:0.78rem;">
+          <div class="d-flex justify-content-center gap-3 align-items-center">
+            <span><span class="badge bg-danger">🔴 ❌</span> Paid & Booked</span>
+            <span><span class="badge bg-success">🟢 ⏱️</span> 10-Min Hold</span>
+          </div>
+        </div>
+
+        <form action="/bookings/create" method="POST" id="bookingCreateForm" class="needs-validation" novalidate>
           <input type="hidden" name="listingId" value="<%= listing._id %>">
 
           <!-- Check-in & Check-out unified box -->
@@ -148,8 +156,11 @@
             </div>
           </div>
 
+          <!-- Availability Alert Message -->
+          <div id="availabilityAlert" class="alert alert-danger p-2 mt-2 mb-0 small text-center d-none" style="font-size:0.8rem;"></div>
+
           <!-- Guest Dropdown box -->
-          <div class="booking-guest-box">
+          <div class="booking-guest-box mt-3">
             <label>GUESTS</label>
             <select name="guests" required>
               <option value="1" selected>1 guest</option>
@@ -163,7 +174,7 @@
             </select>
           </div>
 
-          <button type="submit" class="booking-reserve-btn">
+          <button type="submit" id="btnReserveSubmit" class="booking-reserve-btn">
             Reserve Now <i class="fa-solid fa-arrow-right fa-xs"></i>
           </button>
           
@@ -177,9 +188,46 @@
   </div>
 </div>
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+  /* Flatpickr Custom Calendar Day Styling */
+  .flatpickr-day.day-paid-blurred,
+  .flatpickr-day.flatpickr-disabled.day-paid-blurred {
+    background: #fecdd3 !important;
+    color: #be123c !important;
+    filter: blur(0.5px);
+    text-decoration: line-through;
+    cursor: not-allowed !important;
+    opacity: 0.65;
+    border-color: #fda4af !important;
+  }
+
+  .flatpickr-day.day-pending-green {
+    background: #dcfce7 !important;
+    color: #15803d !important;
+    font-weight: 700 !important;
+    border-color: #86efac !important;
+  }
+
+  .flatpickr-calendar {
+    font-family: inherit;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    z-index: 99999 !important;
+    position: absolute !important;
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
 <script>
-  // Automatic Date Initializer (Today -> Tomorrow)
   (function() {
+    const existingBookings = <%- JSON.stringify((typeof existingBookings !== 'undefined' ? existingBookings : []).map(b => ({
+      checkIn: new Date(b.checkIn).toISOString().split('T')[0],
+      checkOut: new Date(b.checkOut).toISOString().split('T')[0],
+      isPaid: b.isPaid || b.status === "confirmed",
+      isReserved: b.status === "pending" && !b.isPaid
+    }))) %>;
+
     const today = new Date();
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -191,27 +239,119 @@
       return `${year}-${month}-${day}`;
     };
 
-    const inInput  = document.getElementById("checkInDate");
-    const outInput = document.getElementById("checkOutDate");
+    const inInput   = document.getElementById("checkInDate");
+    const outInput  = document.getElementById("checkOutDate");
+    const alertBox  = document.getElementById("availabilityAlert");
+    const btnSubmit = document.getElementById("btnReserveSubmit");
+
+    function checkAvailability() {
+      if (!inInput.value || !outInput.value) return;
+
+      const selIn  = inInput.value;
+      const selOut = outInput.value;
+
+      if (selOut <= selIn) {
+        alertBox.classList.remove("d-none");
+        alertBox.className = "alert alert-danger p-2 mt-2 mb-0 small text-center";
+        alertBox.innerText = "Check-out date must be after Check-in date!";
+        if (btnSubmit) btnSubmit.disabled = true;
+        return;
+      }
+
+      let blockedReason = null;
+
+      for (const b of existingBookings) {
+        if (selIn <= b.checkOut && selOut >= b.checkIn) {
+          if (b.isPaid) {
+            blockedReason = "🔴 ❌ Selected dates overlap with a paid reservation! Please pick different dates.";
+            break;
+          } else if (b.isReserved) {
+            blockedReason = "🟢 ⏱️ Selected dates are currently on a 10-minute hold by another guest. Try again shortly!";
+          }
+        }
+      }
+
+      if (blockedReason) {
+        alertBox.classList.remove("d-none");
+        alertBox.className = "alert alert-warning p-2 mt-2 mb-0 small text-center";
+        alertBox.innerText = blockedReason;
+        if (btnSubmit) btnSubmit.disabled = true;
+      } else {
+        alertBox.classList.add("d-none");
+        if (btnSubmit) btnSubmit.disabled = false;
+      }
+    }
 
     if (inInput && outInput) {
-      inInput.min = formatDate(today);
-      if (!inInput.value) inInput.value = formatDate(today);
-
-      outInput.min = formatDate(tomorrow);
-      if (!outInput.value) outInput.value = formatDate(tomorrow);
-
-      inInput.addEventListener("change", function () {
-        if (this.value) {
-          const selectedIn = new Date(this.value);
-          const nextDay = new Date(selectedIn);
-          nextDay.setDate(nextDay.getDate() + 1);
-          outInput.min = formatDate(nextDay);
-          if (new Date(outInput.value) <= selectedIn) {
-            outInput.value = formatDate(nextDay);
+      const fpIn = flatpickr(inInput, {
+        appendTo: document.body,
+        minDate: "today",
+        dateFormat: "Y-m-d",
+        defaultDate: formatDate(today),
+        disable: [
+          function(date) {
+            const dStr = formatDate(date);
+            return existingBookings.some(b => b.isPaid && dStr >= b.checkIn && dStr <= b.checkOut);
+          }
+        ],
+        onDayCreate: function(dObj, dStr, fp, dayElem) {
+          const dStrLocal = formatDate(dayElem.dateObj);
+          const isPaid = existingBookings.some(b => b.isPaid && dStrLocal >= b.checkIn && dStrLocal <= b.checkOut);
+          if (isPaid) {
+            dayElem.classList.add("day-paid-blurred");
+            dayElem.title = "Paid & Booked ❌";
+          } else {
+            const isPending = existingBookings.some(b => b.isReserved && dStrLocal >= b.checkIn && dStrLocal <= b.checkOut);
+            if (isPending) {
+              dayElem.classList.add("day-pending-green");
+              dayElem.title = "10-Min Payment Hold 🟢";
+            }
+          }
+        },
+        onChange: function(selectedDates) {
+          if (selectedDates[0]) {
+            const nextDay = new Date(selectedDates[0]);
+            nextDay.setDate(nextDay.getDate() + 1);
+            fpOut.set("minDate", nextDay);
+            if (new Date(outInput.value) <= selectedDates[0]) {
+              fpOut.setDate(nextDay);
+            }
+            checkAvailability();
           }
         }
       });
+
+      const fpOut = flatpickr(outInput, {
+        appendTo: document.body,
+        minDate: formatDate(tomorrow),
+        dateFormat: "Y-m-d",
+        defaultDate: formatDate(tomorrow),
+        disable: [
+          function(date) {
+            const dStr = formatDate(date);
+            return existingBookings.some(b => b.isPaid && dStr >= b.checkIn && dStr <= b.checkOut);
+          }
+        ],
+        onDayCreate: function(dObj, dStr, fp, dayElem) {
+          const dStrLocal = formatDate(dayElem.dateObj);
+          const isPaid = existingBookings.some(b => b.isPaid && dStrLocal >= b.checkIn && dStrLocal <= b.checkOut);
+          if (isPaid) {
+            dayElem.classList.add("day-paid-blurred");
+            dayElem.title = "Paid & Booked ❌";
+          } else {
+            const isPending = existingBookings.some(b => b.isReserved && dStrLocal >= b.checkIn && dStrLocal <= b.checkOut);
+            if (isPending) {
+              dayElem.classList.add("day-pending-green");
+              dayElem.title = "10-Min Payment Hold 🟢";
+            }
+          }
+        },
+        onChange: function() {
+          checkAvailability();
+        }
+      });
+
+      checkAvailability();
     }
   })();
 

@@ -119,11 +119,7 @@
                 </p>
               </div>
               <div class="booking-card-footer">
-                <a href="/bookings/<%= booking._id %>" class="btn-view-booking">View Details</a>
-                <form action="/bookings/<%= booking._id %>?_method=DELETE" method="POST" style="flex:1;">
-                  <input type="hidden" name="_method" value="DELETE">
-                  <button type="submit" class="btn-del-booking" style="width:100%;">Delete</button>
-                </form>
+                <a href="/bookings/<%= booking._id %>" class="btn-view-booking" style="width:100%; text-align:center;">View Details</a>
               </div>
             </div>
           <% }) %>

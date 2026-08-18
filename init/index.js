@@ -6,6 +6,9 @@ if (process.env.NODE_ENV !== "production") {
 const mongoose = require("mongoose");
 const initData = require("./data.js");
 const Listing = require("../models/listing");
+const Booking = require("../models/booking");
+const Payment = require("../models/payment");
+const Review = require("../models/review");
 
 // Categories
 const categories = [
@@ -25,7 +28,7 @@ const MONGO_URL = process.env.ATLASDB_URL;
 
 // 👇 Your existing user ID
 const OWNER_ID = new mongoose.Types.ObjectId(
-  "6a79e5d3f3aeaebf8eaa4301"
+  "6a846029d260333a3f977fd4"
 );
 
 // Connect DB
@@ -40,9 +43,18 @@ async function main() {
 
 const initDB = async () => {
   try {
-    // Delete old listings
+    // Delete old data from all related collections
     await Listing.deleteMany({});
     console.log("🗑️ Old listings deleted");
+
+    await Booking.deleteMany({});
+    console.log("🗑️ Old bookings deleted");
+
+    await Payment.deleteMany({});
+    console.log("🗑️ Old payments deleted");
+
+    await Review.deleteMany({});
+    console.log("🗑️ Old reviews deleted");
 
     // Prepare new listings
     const updatedData = initData.data.map((listing) => ({
@@ -63,7 +75,7 @@ const initDB = async () => {
     // Insert Listings
     await Listing.insertMany(updatedData);
 
-    console.log("✅ Listings inserted successfully");
+    console.log("✅ New listings inserted successfully");
     console.log(`👤 Owner ID: ${OWNER_ID}`);
 
     mongoose.connection.close();

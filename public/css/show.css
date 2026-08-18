@@ -104,6 +104,7 @@
   box-shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
   position: sticky;
   top: 5.5rem;
+  overflow: visible;
 }
 .booking-card-price {
   display: flex;

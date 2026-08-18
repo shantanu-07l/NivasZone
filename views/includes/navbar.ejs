@@ -183,44 +183,35 @@
             <% if(currUser){ %>
 
                 <a class="nav-link" href="/dashboard">
-                    <i class="fa-solid fa-house"></i>
+                    <i class="fa-solid fa-house me-2"></i>
                     Dashboard
                 </a>
 
                 <a class="nav-link" href="/recent">
-                    <i class="fa-solid fa-list"></i>
+                    <i class="fa-solid fa-clock-rotate-left me-2"></i>
                     Recent Added Booking
                 </a>
 
                 <a class="nav-link" href="/profile">
-                    <i class="fa-solid fa-user"></i>
+                    <i class="fa-solid fa-user-pen me-2"></i>
                     Profile
                 </a>
 
                 <!-- MOBILE NOTIFICATION -->
-
-                <a
-                    class="nav-link notification-icon"
-                    href="/notifications">
-
-                    <i class="fa-solid fa-bell me-2"></i>
-
-                    Notifications
-
+                <a class="nav-link d-flex align-items-center justify-content-between" href="/notifications">
+                    <div>
+                        <i class="fa-solid fa-bell me-2"></i>
+                        Notifications
+                    </div>
                     <% if(unreadNotificationCount > 0){ %>
-
-                        <span class="notification-badge badge bg-danger ms-2">
-
+                        <span class="badge rounded-pill bg-danger ms-2" style="font-size:0.75rem;">
                             <%= unreadNotificationCount > 99 ? "99+" : unreadNotificationCount %>
-
                         </span>
-
                     <% } %>
-
                 </a>
 
                 <a class="nav-link" href="/logout">
-                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <i class="fa-solid fa-right-from-bracket me-2"></i>
                     Logout
                 </a>
 

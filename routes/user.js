@@ -17,7 +17,10 @@ router.post("/resend-otp", authLimiter, otpLimiter, wrapAsync(userController.res
 
 router.get("/verify-otp", (req, res) => {
     const { email } = req.query;
-    res.render("users/verify-otp.ejs", { email });
+    const remainingSeconds = req.session.otpExpiry
+        ? Math.max(0, Math.ceil((req.session.otpExpiry - Date.now()) / 1000))
+        : 0;
+    res.render("users/verify-otp.ejs", { email, remainingSeconds });
 });
 
 router.route("/login")

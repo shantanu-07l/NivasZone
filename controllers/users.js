@@ -37,7 +37,7 @@ module.exports.signup=async(req,res) => {
             if (err) {
                 console.log(err);
             }
-        res.render("users/verify-otp.ejs", { email });
+        res.render("users/verify-otp.ejs", { email, remainingSeconds: 60 });
     });
     }catch(e){
         req.flash("error",e.message);
@@ -119,22 +119,42 @@ module.exports.verifyOTP = async (req, res, next) => {
     }
 
     // ✅ create user on success
-    const { username, email, password } = req.session.tempUser;
+    try {
+        const { username, email, password } = req.session.tempUser;
 
-    const newUser = new User({ username, email });
-    const registeredUser = await User.register(newUser, password);
+        // Guard: if user already exists (from a previous failed attempt), log them in directly
+        let registeredUser = await User.findOne({ username });
 
-    // ✅ clear session
-    req.session.otp = null;
-    req.session.otpExpiry = null;
-    req.session.tempUser = null;
-    req.session.attempts = 0;
+        if (!registeredUser) {
+            const newUser = new User({ username, email });
+            registeredUser = await User.register(newUser, password);
+        }
 
-    req.login(registeredUser, (err) => {
-        if (err) return next(err);
-        req.flash("success", "Signup successful 🎉");
-        res.redirect("/listings");
-    });
+        req.login(registeredUser, (err) => {
+            if (err) {
+                req.flash("error", "Login failed after signup. Please log in manually.");
+                return res.redirect("/login");
+            }
+
+            // ✅ clear session AFTER login succeeds
+            req.session.otp = null;
+            req.session.otpExpiry = null;
+            req.session.tempUser = null;
+            req.session.attempts = 0;
+
+            req.flash("success", "Signup successful 🎉 Welcome to NivasZone!");
+            res.redirect("/listings");
+        });
+
+    } catch (err) {
+        console.error("User registration error:", err);
+        if (err.code === 11000) {
+            req.flash("error", "An account with that username or email already exists. Please log in.");
+            return res.redirect("/login");
+        }
+        req.flash("error", "Signup failed. Please try again.");
+        return res.redirect("/signup");
+    }
 };
 
 
@@ -177,7 +197,7 @@ module.exports.renderLoginForm=(req,res) =>{
 };
 
 module.exports.login=async(req,res) =>{
-        req.flash("success","Welcome back to Wanderlist !");
+        req.flash("success","Welcome back! You are logged in successfully 👋");
         let redirectUrl=res.locals.redirectUrl || "/listings";
         console.log(req.user);
         res.redirect(redirectUrl);

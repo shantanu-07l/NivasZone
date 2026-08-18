@@ -92,23 +92,34 @@
 </div>
 
 <script>
-  let time = 60;
+  let time = <%= typeof remainingSeconds !== 'undefined' ? remainingSeconds : 60 %>;
   const timerEl    = document.getElementById("timer");
   const timerBadge = document.getElementById("timerBadge");
   const resendForm = document.getElementById("resendForm");
 
-  const countdown = setInterval(() => {
-    time--;
-    const m = Math.floor(time / 60), s = time % 60;
-    if (timerEl) timerEl.innerText = `${m}:${s < 10 ? "0"+s : s}`;
-    if (time <= 10 && timerBadge) timerBadge.classList.add("urgent");
-    if (time <= 0) {
-      clearInterval(countdown);
-      if (timerEl) timerEl.innerText = "Expired";
-      if (timerBadge) timerBadge.style.display = "none";
-      if (resendForm) resendForm.style.display = "block";
-    }
-  }, 1000);
+  // If already expired on page load, show resend immediately
+  if (time <= 0) {
+    if (timerEl) timerEl.innerText = "Expired";
+    if (timerBadge) timerBadge.style.display = "none";
+    if (resendForm) resendForm.style.display = "block";
+  } else {
+    // Update display immediately
+    const im = Math.floor(time / 60), is = time % 60;
+    if (timerEl) timerEl.innerText = `${im}:${is < 10 ? "0"+is : is}`;
+
+    const countdown = setInterval(() => {
+      time--;
+      const m = Math.floor(time / 60), s = time % 60;
+      if (timerEl) timerEl.innerText = `${m}:${s < 10 ? "0"+s : s}`;
+      if (time <= 10 && timerBadge) timerBadge.classList.add("urgent");
+      if (time <= 0) {
+        clearInterval(countdown);
+        if (timerEl) timerEl.innerText = "Expired";
+        if (timerBadge) timerBadge.style.display = "none";
+        if (resendForm) resendForm.style.display = "block";
+      }
+    }, 1000);
+  }
 
   // Auto-submit on 6 digits
   document.getElementById("otpInput").addEventListener("input", function () {
