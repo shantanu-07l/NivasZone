@@ -77,5 +77,10 @@ const notificationSchema = new Schema(
 
 notificationSchema.index({ receiver: 1, createdAt: -1 });
 notificationSchema.index({ receiver: 1, isRead: 1 });
+// Prevent duplicate confirmation notifications for the same booking on retries
+notificationSchema.index(
+  { booking: 1, type: 1 },
+  { unique: true, partialFilterExpression: { type: "BOOKING_CONFIRMED" } }
+);
 
 module.exports = mongoose.model("Notification", notificationSchema);

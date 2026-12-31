@@ -269,7 +269,7 @@
       let blockedReason = null;
 
       for (const b of existingBookings) {
-        if (selIn <= b.checkOut && selOut >= b.checkIn) {
+        if (selIn < b.checkOut && selOut > b.checkIn) {
           if (b.isPaid) {
             blockedReason = "🔴 ❌ Selected dates overlap with a paid reservation! Please pick different dates.";
             break;
@@ -299,17 +299,17 @@
         disable: [
           function(date) {
             const dStr = formatDate(date);
-            return existingBookings.some(b => b.isPaid && dStr >= b.checkIn && dStr <= b.checkOut);
+            return existingBookings.some(b => b.isPaid && dStr >= b.checkIn && dStr < b.checkOut);
           }
         ],
         onDayCreate: function(dObj, dStr, fp, dayElem) {
           const dStrLocal = formatDate(dayElem.dateObj);
-          const isPaid = existingBookings.some(b => b.isPaid && dStrLocal >= b.checkIn && dStrLocal <= b.checkOut);
+          const isPaid = existingBookings.some(b => b.isPaid && dStrLocal >= b.checkIn && dStrLocal < b.checkOut);
           if (isPaid) {
             dayElem.classList.add("day-paid-blurred");
             dayElem.title = "Paid & Booked ❌";
           } else {
-            const isPending = existingBookings.some(b => b.isReserved && dStrLocal >= b.checkIn && dStrLocal <= b.checkOut);
+            const isPending = existingBookings.some(b => b.isReserved && dStrLocal >= b.checkIn && dStrLocal < b.checkOut);
             if (isPending) {
               dayElem.classList.add("day-pending-green");
               dayElem.title = "10-Min Payment Hold 🟢";
@@ -337,17 +337,17 @@
         disable: [
           function(date) {
             const dStr = formatDate(date);
-            return existingBookings.some(b => b.isPaid && dStr >= b.checkIn && dStr <= b.checkOut);
+            return existingBookings.some(b => b.isPaid && dStr > b.checkIn && dStr <= b.checkOut);
           }
         ],
         onDayCreate: function(dObj, dStr, fp, dayElem) {
           const dStrLocal = formatDate(dayElem.dateObj);
-          const isPaid = existingBookings.some(b => b.isPaid && dStrLocal >= b.checkIn && dStrLocal <= b.checkOut);
+          const isPaid = existingBookings.some(b => b.isPaid && dStrLocal >= b.checkIn && dStrLocal < b.checkOut);
           if (isPaid) {
             dayElem.classList.add("day-paid-blurred");
             dayElem.title = "Paid & Booked ❌";
           } else {
-            const isPending = existingBookings.some(b => b.isReserved && dStrLocal >= b.checkIn && dStrLocal <= b.checkOut);
+            const isPending = existingBookings.some(b => b.isReserved && dStrLocal >= b.checkIn && dStrLocal < b.checkOut);
             if (isPending) {
               dayElem.classList.add("day-pending-green");
               dayElem.title = "10-Min Payment Hold 🟢";

@@ -74,6 +74,10 @@ const createBookingNotification = async ({
 
     return notification;
   } catch (err) {
+    // Duplicate confirmation notification already exists (idempotent retry)
+    if (err && err.code === 11000) {
+      return null;
+    }
     console.error("Notification Error:", err);
     return null;
   }

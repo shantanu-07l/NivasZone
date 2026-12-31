@@ -51,6 +51,11 @@ const listingSchema = new Schema({
         required:true,
 
   },
+  // Incremented atomically inside transactions to serialize concurrent bookings for this listing
+  bookingVersion: {
+    type: Number,
+    default: 0,
+  },
 });
 
 listingSchema.post("findOneAndDelete", async (listing) => {

@@ -26,5 +26,10 @@ const bookingSchema = new mongoose.Schema({
   paymentId: { type: mongoose.Schema.Types.ObjectId, ref: "Payment"},
 }, { timestamps: true });
 
+// Indexes for fast overlap detection, hold expiration, and user dashboards
+bookingSchema.index({ listingId: 1, status: 1, checkIn: 1, checkOut: 1 });
+bookingSchema.index({ listingId: 1, status: 1, isPaid: 1, createdAt: 1 });
+bookingSchema.index({ userId: 1, createdAt: -1 });
+
 const Booking = mongoose.model("Booking", bookingSchema);
 module.exports=Booking;

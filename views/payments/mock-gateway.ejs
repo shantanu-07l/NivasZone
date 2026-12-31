@@ -28,9 +28,10 @@
 
     <!-- CARD FORM -->
     <div id="cardFormSection">
-      <form action="/payments/mock-success" method="POST" class="needs-validation" novalidate>
+      <form action="/payments/mock-success" method="POST" class="needs-validation payment-submit-form" novalidate>
         <input type="hidden" name="bookingId" value="<%= bookingId %>" />
         <input type="hidden" name="amount" value="<%= amount %>" />
+        <input type="hidden" name="idempotencyKey" value="<%= typeof idempotencyKey !== 'undefined' ? idempotencyKey : '' %>" />
 
         <div class="gateway-field">
           <label>Card Number</label>
@@ -78,18 +79,20 @@
         </button>
       </form>
 
-      <form action="/payments/mock-failure" method="POST">
+      <form action="/payments/mock-failure" method="POST" class="payment-submit-form">
         <input type="hidden" name="bookingId" value="<%= bookingId %>" />
         <input type="hidden" name="amount" value="<%= amount %>" />
+        <input type="hidden" name="idempotencyKey" value="<%= typeof idempotencyKey !== 'undefined' ? idempotencyKey : '' %>" />
         <button type="submit" class="btn-pay-cancel">Cancel Payment</button>
       </form>
     </div>
 
     <!-- UPI FORM -->
     <div id="upiFormSection" style="display:none;">
-      <form action="/payments/mock-success" method="POST" class="needs-validation" novalidate>
+      <form action="/payments/mock-success" method="POST" class="needs-validation payment-submit-form" novalidate>
         <input type="hidden" name="bookingId" value="<%= bookingId %>" />
         <input type="hidden" name="amount" value="<%= amount %>" />
+        <input type="hidden" name="idempotencyKey" value="<%= typeof idempotencyKey !== 'undefined' ? idempotencyKey : '' %>" />
 
         <div class="gateway-field">
           <label>UPI ID / VPA Address</label>
@@ -111,9 +114,10 @@
         </button>
       </form>
 
-      <form action="/payments/mock-failure" method="POST">
+      <form action="/payments/mock-failure" method="POST" class="payment-submit-form">
         <input type="hidden" name="bookingId" value="<%= bookingId %>" />
         <input type="hidden" name="amount" value="<%= amount %>" />
+        <input type="hidden" name="idempotencyKey" value="<%= typeof idempotencyKey !== 'undefined' ? idempotencyKey : '' %>" />
         <button type="submit" class="btn-pay-cancel">Cancel Payment</button>
       </form>
     </div>
@@ -160,5 +164,25 @@
     } else {
       e.target.value = val;
     }
+  });
+
+  // Prevent accidental double-clicks on payment forms
+  document.querySelectorAll(".payment-submit-form").forEach((form) => {
+    form.addEventListener("submit", function (e) {
+      if (e.defaultPrevented || (form.classList.contains("needs-validation") && !form.checkValidity())) {
+        return;
+      }
+      const btn = form.querySelector("button[type='submit']");
+      if (btn && btn.dataset.submitted === "true") {
+        e.preventDefault();
+        return;
+      }
+      if (btn) {
+        btn.dataset.submitted = "true";
+        setTimeout(() => {
+          btn.disabled = true;
+        }, 0);
+      }
+    });
   });
 </script>
