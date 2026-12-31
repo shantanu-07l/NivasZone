@@ -329,6 +329,13 @@ module.exports.updateBooking = async (req, res) => {
         );
       }
 
+      if (!booking.userId || !booking.userId.equals(req.user._id)) {
+        throw new TransactionAbortError(
+          "UNAUTHORIZED",
+          "You are not authorized to update this booking."
+        );
+      }
+
       if (listing.owner.equals(req.user._id)) {
         throw new TransactionAbortError(
           "OWN_LISTING",
@@ -392,7 +399,7 @@ module.exports.updateBooking = async (req, res) => {
         return res.redirect(`/bookings/${err.meta.bookingId}`);
       }
       req.flash("error", err.message);
-      if (err.code === "BOOKING_NOT_FOUND" || err.code === "LISTING_NOT_FOUND") {
+      if (err.code === "UNAUTHORIZED" || err.code === "BOOKING_NOT_FOUND" || err.code === "LISTING_NOT_FOUND") {
         return res.redirect("/dashboard");
       }
       if (err.code === "OWN_LISTING" || err.code === "EXPIRED") {
@@ -513,6 +520,13 @@ module.exports.confirmBooking = async (req, res) => {
         );
       }
 
+      if (!booking.userId || !booking.userId.equals(req.user._id)) {
+        throw new TransactionAbortError(
+          "UNAUTHORIZED",
+          "You are not authorized to confirm this booking."
+        );
+      }
+
       if (listing.owner.equals(req.user._id)) {
         throw new TransactionAbortError(
           "OWN_LISTING",
@@ -586,7 +600,7 @@ module.exports.confirmBooking = async (req, res) => {
         return res.redirect(`/bookings/${err.meta.bookingId}`);
       }
       req.flash("error", err.message);
-      if (err.code === "BOOKING_NOT_FOUND") {
+      if (err.code === "UNAUTHORIZED" || err.code === "BOOKING_NOT_FOUND") {
         return res.redirect("/dashboard");
       }
       if (err.code === "OWN_LISTING" || err.code === "EXPIRED") {
