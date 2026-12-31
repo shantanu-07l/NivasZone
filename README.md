@@ -2,30 +2,8 @@
 
 A full-stack accommodation listing and booking platform where users can discover properties, create listings, make reservations, complete simulated payments, write reviews, and manage bookings.
 
-🔗 **Live Demo:** [NivasZone](https://nivaszone.onrender.com/)
+🔗 **Live Demo:** https://nivaszone.onrender.com
 
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [System Architecture](#system-architecture)
-- [Project Structure](#project-structure)
-- [Booking and Payment Workflow](#booking-and-payment-workflow)
-- [Concurrency Handling](#concurrency-handling)
-- [Notification Management](#notification-management)
-- [Authentication and Security](#authentication-and-security)
-- [External Integrations](#external-integrations)
-- [Database Models](#database-models)
-- [Getting Started](#getting-started)
-- [Environment Variables](#environment-variables)
-- [Deployment](#deployment)
-- [API Routes](#api-routes)
-- [Current Limitations](#current-limitations)
-
----
 
 ## Overview
 
@@ -43,7 +21,6 @@ The application allows users to:
 
 The project focuses on backend development, secure authentication, database management, booking validation, and handling concurrent booking requests.
 
----
 
 ## Features
 
@@ -669,18 +646,6 @@ Simulated Payment
 After successful payment, the application creates a payment record and updates the booking status using a MongoDB transaction.
 
 **Note:** This is a simulated payment system. It does not process real financial transactions.
-
----
-
-## Current Limitations and Future Improvements
-
-| Current Limitation | Planned Improvement |
-|---|---|
-| Payment processing is simulated. | Integrate a real payment gateway such as Razorpay or Stripe. |
-| Notifications are retrieved from MongoDB when the owner opens or refreshes the notification section. | Improve the notification experience with real-time delivery. |
-| Search functionality supports basic filters. | Add advanced filters based on price, amenities, and distance. |
-| Automated test coverage can be expanded. | Add more unit, integration, and concurrency tests. |
-| Application monitoring is limited. | Add structured logging, error monitoring, and performance tracking. |
 
 ---
 
